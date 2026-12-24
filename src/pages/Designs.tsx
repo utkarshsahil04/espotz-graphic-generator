@@ -1,7 +1,6 @@
 import { Copy, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { RULES, canEdit, moveTo, owns } from '../lib/market';
-import { LAYOUTS } from '../lib/layouts';
 import { newTemplate, standingsFor } from '../lib/samples';
 import { useStore } from '../lib/store';
 import { type Template } from '../lib/template';
@@ -64,7 +63,7 @@ export function Designs() {
       <div className="wall small">
         {starters.map(t => <article key={t.id}><ScaledPoster template={t} format={cover(t)} standings={standingsFor(t)} /><h2>{t.name}</h2><div className="actions"><button type="button" className="secondary" onClick={() => copy(t)}><Copy size={15} aria-hidden /> Copy and edit</button></div></article>)}
       </div>
-      {picking && <LayoutPicker template={blank} format="portrait" title="Choose a starting layout" onClose={() => setPicking(false)} onPick={id => { setPicking(false); add({ ...newTemplate(crypto.randomUUID(), ME), ...LAYOUTS[id].make() }); }} />}
+      {picking && <LayoutPicker template={blank} format="portrait" title="Choose a starting layout" onClose={() => setPicking(false)} onPick={id => { setPicking(false); add(newTemplate(crypto.randomUUID(), ME, id)); }} />}
     </main>
   );
 }

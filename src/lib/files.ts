@@ -19,7 +19,7 @@ export function checkArtSize(w: number, h: number, format: Format): string | nul
   return null;
 }
 
-export type Purpose = { kind: 'art'; format: Format } | { kind: 'row' } | { kind: 'logo' };
+export type Purpose = { kind: 'art'; format: Format } | { kind: 'row' } | { kind: 'logo' } | { kind: 'picture' };
 
 /** Validates, then redraws the image. Redrawing drops metadata and anything hidden in the file. */
 export async function readImage(file: File, purpose: Purpose): Promise<string> {
@@ -36,12 +36,12 @@ export async function readImage(file: File, purpose: Purpose): Promise<string> {
     if (problem) throw new Error(problem);
     ({ w, h } = CANVAS[purpose.format]);
   } else {
-    const k = Math.min(1, (purpose.kind === 'row' ? 1960 : 512) / Math.max(w, h));
+    const k = Math.min(1, { row: 1960, logo: 512, picture: 1920 }[purpose.kind] / Math.max(w, h));
     w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
   }
   const canvas = document.createElement('canvas');
   canvas.width = w; canvas.height = h;
   canvas.getContext('2d')!.drawImage(bitmap, 0, 0, w, h);
   bitmap.close();
-  return purpose.kind === 'art' ? canvas.toDataURL('image/webp', 0.92) : canvas.toDataURL('image/png');
+  return purpose.kind === 'art' || purpose.kind === 'picture' ? canvas.toDataURL('image/webp', 0.92) : canvas.toDataURL('image/png');
 }

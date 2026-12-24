@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { checkTemplate, contrast } from './checks';
 import { MAX_BYTES, checkArtSize, readImage, sniffImage } from './files';
 import { fitText } from './fitText';
-import { buy, canEdit, moveTo, splitSale, type State } from './market';
+import { PIECES, PICTURE_PIECE, addPiece, hideOn } from './pieces';
+import { FONT_LOOKS, SCHEMES, applyFontLook, applyScheme, colourUnder, inkOn, pull, schemeColours, schemeFromPixels } from './styles';
+import { buy, canEdit, carryOver, moveTo, splitSale, type State } from './market';
 import { LAYOUTS, LAYOUT_IDS } from './layouts';
-import { upgradeState, type V1Template } from './migrate';
+import { addCredit, openSaved, upgradeState, type V1Template } from './migrate';
 import { newTemplate, sampleStandings, seedTemplates } from './samples';
-import { CANVAS, FORMATS, MIN_COLUMN, TABLE, addLayer, blockWidth, flowColumns, moveColumn, moveDivider, placeLayer, rankText, removeLayer, resolveColours, resultText, setSplit, shownColumns, tableHeight, teamTags, usedColours } from './template';
+import { CANVAS, FORMATS, MIN_COLUMN, TABLE, applyArrangement, blockWidth, boundsOf, flowColumns, moveColumn, moveDivider, placeLayer, rankText, removeLayer, resolveColours, restack, resultText, setSplit, shownColumns, stackOf, tableHeight, teamAt, teamTags, traitsOf, upright, usedColours, type Template } from './template';
 
 const state = (): State => ({ templates: seedTemplates(), purchases: [], reports: [], organizerEc: 1000, customs: {} });
 const measure = (t: string, size: number) => [...t].length * size * 0.5;
@@ -23,6 +25,7 @@ describe('starting layouts', () => {
   const base = seedTemplates()[0];
   it.each(LAYOUT_IDS)('%s works on every size with no layout problems', id => {
     const t = { ...base, ...LAYOUTS[id].make(), colours: newTemplate('x', 'y').colours };
+    t.logos = t.logos.map(d => (d.picture === '' ? { ...d, picture: 'asset:art' } : d));
     expect(checkTemplate(t)).toEqual([]);
     for (const f of FORMATS) expect(widths(t.layouts[f].table)).toBe(blockWidth(t.layouts[f].table));
   });
@@ -113,6 +116,12 @@ describe('table', () => {
       expect(shownColumns(two)).toEqual(expect.arrayContaining(['rank', 'team', 'total']));
     }
   });
+  it('allows layers between two lists, but not on top of one', () => {
+    const t = seedTemplates().find(x => x.id === 'sample-strike')!;
+    expect(checkTemplate(t)).toEqual([]);
+    t.layouts.story.logos.winnerLogo.x = 60;
+    expect(errors(t).join()).toContain('Winner logo overlaps Standings table');
+  });
   it('moving the table does not change its row height', () => {
     const l = classic().story;
     expect(placeLayer(l, TABLE, { x: 60, y: 480, w: l.table.w, h: tableHeight(l.table) }, 'story').table).toMatchObject({ x: 60, y: 480, rowH: l.table.rowH });
@@ -135,12 +144,58 @@ describe('layers', () => {
   it('keeps layers inside the poster', () => {
     expect(placeLayer(classic().square, 'org', { x: -50, y: 5000, w: 100, h: 100 }, 'square').logos.org).toMatchObject({ x: 0, y: CANVAS.square.h - 100 });
   });
-  it('adds and deletes a layer on every size', () => {
-    const t = addLayer(seedTemplates()[0], { text: { id: 'mine', name: 'Mine', kind: 'text', text: 'Hi' } });
-    for (const f of FORMATS) expect(t.layouts[f].texts.mine).toBeDefined();
-    const gone = removeLayer(t, 'mine');
-    for (const f of FORMATS) expect(gone.layouts[f].texts.mine).toBeUndefined();
-    expect(gone.texts.some(d => d.id === 'mine')).toBe(false);
+  it('deletes a layer from every size and from the stack', () => {
+    const t = removeLayer(restack(seedTemplates()[0], 'title', 0), 'title');
+    for (const f of FORMATS) expect(t.layouts[f].texts.title).toBeUndefined();
+    expect(t.texts.some(d => d.id === 'title')).toBe(false);
+    expect(stackOf(t)).not.toContain('title');
+  });
+  it('keeps the old drawing order until a layer is moved', () => {
+    const t = seedTemplates()[0], stack = stackOf(t);
+    expect(stack.indexOf('hero')).toBeLessThan(stack.indexOf(TABLE));
+    expect(stack.indexOf(TABLE)).toBeLessThan(stack.indexOf('org'));
+    const back = restack(t, 'org', 0);
+    expect(stackOf(back)[0]).toBe('org');
+    expect([...stackOf(back)].sort()).toEqual([...stack].sort());
+  });
+  it('survives a saved order with unknown, repeated or missing layers', () => {
+    const t = { ...seedTemplates()[0], order: ['ghost-layer', 'title', 'title', TABLE] };
+    expect(stackOf(t).filter(x => x === 'title')).toHaveLength(1);
+    expect(stackOf(t)).toHaveLength(t.texts.length + t.logos.length + 1);
+  });
+  it('blocks a box placed in front of the table', () => {
+    const t = structuredClone(seedTemplates()[0]);
+    for (const f of FORMATS) t.layouts[f].texts.hero = { ...t.layouts[f].texts.hero, y: t.layouts[f].table.y, h: 200 };
+    const behind = errors(t).join();
+    expect(behind).not.toContain('covers');
+    expect(errors(restack(t, 'hero', 99)).join()).toContain('Winner banner covers Standings table');
+  });
+  it('measures turned layers by the space they really take', () => {
+    expect(boundsOf(upright(40, 100, 120, 900), -90)).toEqual({ x: 40, y: 100, w: 120, h: 900 });
+    const l = LAYOUTS.sidebar.make().layouts.story;
+    const moved = placeLayer(l, 'title', { ...l.texts.title, x: -9999, y: -9999 }, 'story').texts.title;
+    expect(boundsOf(moved, -90)).toMatchObject({ x: 0, y: 0 });
+  });
+  it('lets pictures run off the edge but never disappear', () => {
+    const l = LAYOUTS.sidePicture.make().layouts.portrait;
+    const p = placeLayer(l, 'hero', { x: -9999, y: 0, w: 500, h: 500 }, 'portrait').logos.hero;
+    expect(p.x).toBe(60 - 500);
+  });
+  it('keeps words and pictures when the layout changes', () => {
+    const t = { ...newTemplate('a', 'You', 'sidePicture') };
+    t.texts = t.texts.map(d => (d.id === 'title' ? { ...d, text: 'My cup' } as typeof d : d));
+    t.logos = t.logos.map(d => (d.id === 'hero' ? { ...d, picture: 'asset:me' } : d));
+    const next = applyArrangement(restack(t, 'title', 0), LAYOUTS.classic.make());
+    expect(next.texts.find(d => d.id === 'title')).toMatchObject({ text: 'My cup' });
+    expect(next.order).toBeUndefined();
+    expect(applyArrangement(t, LAYOUTS.sidePicture.make()).logos.find(d => d.id === 'hero')?.picture).toBe('asset:me');
+  });
+  it('finds the best team in each list, and settles ties by final rank', () => {
+    const s = sampleStandings();
+    expect(teamAt(s, 1)!.rank).toBe(1);
+    expect(teamAt(s, 1, 'finish')!.finish).toBe(Math.max(...s.map(x => x.finish)));
+    expect(teamAt(s.map(x => ({ ...x, wins: 1 })), 1, 'wins')!.rank).toBe(1);
+    expect(teamAt(sampleStandings('few'), 9, 'wins')).toBeUndefined();
   });
   it('fills result layers from the standings, or leaves them out', () => {
     const def = { id: 'w', name: 'W', kind: 'result', rank: 1, field: 'total', pattern: '{value} points' } as const;
@@ -148,6 +203,69 @@ describe('layers', () => {
     expect(resultText(def, s)).toBe(`${s[0].total} points`);
     expect(resultText({ ...def, rank: 9 }, sampleStandings('few'))).toBeNull();
   });
+});
+
+describe('ready-made pieces', () => {
+  let n = 0;
+  const id = () => `new-${n++}`;
+  it.each([...PIECES, PICTURE_PIECE].map(p => [p.name, p] as const))('%s fits on every size and adds no problems', (_, piece) => {
+    // Leave clear space at the top, as an empty poster would have.
+    const t = structuredClone({ ...seedTemplates().find(x => x.id === 'sample-drop-zone')! });
+    for (const f of FORMATS) { t.layouts[f].texts = Object.fromEntries(Object.entries(t.layouts[f].texts).map(([k, s]) => [k, { ...s, visible: false }])); t.layouts[f].logos = Object.fromEntries(Object.entries(t.layouts[f].logos).map(([k, s]) => [k, { ...s, visible: false }])); t.layouts[f].table = { ...t.layouts[f].table, y: CANVAS[f].h * 0.6, rowH: 20, gap: 1, headerH: 20 }; }
+    const { template, ids } = addPiece(t, piece, id, piece === PICTURE_PIECE ? 'asset:art' : undefined);
+    expect(ids).toHaveLength(piece.layers.length);
+    expect(checkTemplate(template).filter(c => c.slot && ids.includes(c.slot) && !c.message.includes('hard to read'))).toEqual([]);
+  });
+  it('hides a new piece only on the sizes that are full', () => {
+    const { template: t, ids } = addPiece(seedTemplates()[0], PIECES.find(p => p.id === 'heading')!, id);
+    const h = hideOn(t, ids, ['square']);
+    expect(h.layouts.square.texts[ids[0]].visible).toBe(false);
+    expect(h.layouts.story.texts[ids[0]].visible).toBe(true);
+  });
+  it('says which sizes have no free space', () => expect(addPiece(seedTemplates()[0], PIECES.find(p => p.id === 'heading')!, id).crowded.length).toBeGreaterThan(0));
+  it('puts pictures at the back and everything else in front', () => {
+    const t = seedTemplates()[0];
+    const pic = addPiece(t, PICTURE_PIECE, id, 'asset:art'), tag = addPiece(t, PIECES.find(p => p.id === 'tag')!, id);
+    expect(stackOf(pic.template)[0]).toBe(pic.ids[0]);
+    expect(stackOf(tag.template).at(-1)).toBe(tag.ids[0]);
+  });
+});
+
+describe('colour sets and font looks', () => {
+  const random = Array.from({ length: 300 }, (_, i) => { const c = (k: number) => `#${((i * 7919 * k + k * 104729) % 0xffffff).toString(16).padStart(6, '0')}`; return { name: 'r', ground: c(1), surface: c(2), accent: c(3), second: c(5) }; });
+  it('are readable whatever the four base colours are', () => {
+    for (const s of [...SCHEMES, ...random]) {
+      const c = schemeColours(s);
+      for (const [a, b] of [['rowText', 'rowBar'], ['rowText', 'rowBarAlt'], ['rowText', 'cellBar'], ['cellText', 'cellBar'], ['topText', 'topBar'], ['points', 'rowBar'], ['points', 'pointsBox'], ['headerText', 'headerBar'], ['accentText', 'accent']] as const) expect(contrast(c[a], c[b]), `${a} on ${b} ${JSON.stringify(s)}`).toBeGreaterThanOrEqual(4.45);
+    }
+  });
+  it('pulls colours apart', () => { expect(contrast(pull('#777777', '#808080'), '#808080')).toBeGreaterThanOrEqual(4.5); expect(inkOn('#ffffff')).toBe('#050507'); });
+  it.each(LAYOUT_IDS)('%s has no problems with any colour set or font look', layout => {
+    const t = { ...seedTemplates()[0], ...LAYOUTS[layout].make() };
+    t.logos = t.logos.map(d => (d.picture === '' ? { ...d, picture: 'asset:art' } : d));
+    for (const s of SCHEMES) expect(checkTemplate(applyScheme(t, s)), s.name).toEqual([]);
+    for (const l of FONT_LOOKS) expect(checkTemplate(applyScheme(applyFontLook(t, l), SCHEMES[0])), l.name).toEqual([]);
+  });
+  it('takes colours from artwork', () => {
+    const px = (n: number, ...c: number[]) => Array.from({ length: n }, () => [...c, 255]).flat();
+    const s = schemeFromPixels([...px(80, 20, 40, 120), ...px(20, 230, 120, 10)]);
+    const [r, , b] = [1, 3, 5].map(i => parseInt(s.accent.slice(i, i + 2), 16));
+    expect(r).toBeGreaterThan(b);
+    expect(inkOn(s.ground)).toBe('#ffffff');
+    for (const empty of [[], px(10, 128, 128, 128), [1, 2, 3, 0]]) expect(schemeFromPixels(empty).accent).toMatch(/^#[0-9a-f]{6}$/);
+  });
+});
+
+it('describes what each layout is good for', () => {
+  expect(traitsOf(LAYOUTS.tiles.make())).toEqual(['winner', 'stats']);
+  expect(traitsOf(LAYOUTS.sidePicture.make())).toContain('picture');
+  expect(traitsOf(LAYOUTS.twin.make())).toContain('many');
+  expect(traitsOf(LAYOUTS.classic.make())).toContain('simple');
+});
+
+it('fills a new design with the names and logos used last time, but not titles, dates or colours', () => {
+  const c = carryOver({ colours: { title: '#ffffff' }, texts: { tournament: 'My Cup', title: 'Day 1', dates: 'Today' }, logos: { org: 'asset:1', cup: 'asset:2' } }, seedTemplates().find(t => t.id === 'sample-marigold')!);
+  expect(c).toEqual({ colours: {}, texts: { tournament: 'My Cup' }, logos: { org: 'asset:1' } });
 });
 
 describe('work saved by the first version', () => {
@@ -252,4 +370,71 @@ it.each([true, false])('sample standings add up and are in order (bonus points: 
   const s = sampleStandings('many', bonus);
   expect(s).toHaveLength(24);
   s.forEach((r, i) => { expect(r.total).toBe(r.finish + r.position + r.bonus); if (i) expect(r.total).toBeLessThanOrEqual(s[i - 1].total); });
+});
+
+describe('text colour over artwork', () => {
+  // Light artwork with a dark strip along the bottom, as a 4 by 10 copy.
+  const px = Array.from({ length: 40 }, (_, i) => (i >= 36 ? [20, 14, 8, 255] : [230, 210, 160, 255])).flat();
+  it('reads only the part under the box', () => {
+    expect(colourUnder(px, 4, 10, 'story', { x: 0, y: 1740, w: 1080, h: 180 })).toBe('#140e08');
+    expect(colourUnder(px, 4, 10, 'story', { x: 100, y: 0, w: 400, h: 300 })).toBe('#e6d2a0');
+    expect(colourUnder(px, 4, 10, 'story', { x: 100, y: 2400, w: 400, h: 300 })).toBeUndefined();
+  });
+  it('gives light text on a dark strip and dark text above it', () => {
+    const t = applyScheme(newTemplate('a', 'x', 'classic'), SCHEMES[2], (_, b) => (b.y > 1000 ? '#140e08' : '#e6d2a0'));
+    const s = t.layouts.story.texts;
+    expect(contrast(t.colours[s.footer.colour], '#140e08')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t.colours[s.title.colour], '#e6d2a0')).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('Espotz logo', () => {
+  it.each(seedTemplates().map(t => [t.name, t] as const))('%s has it at the bottom left, right under the credit line', (_, t) => {
+    expect(t.logos.filter(d => d.espotz)).toHaveLength(1);
+    expect(t.texts.find(d => d.id === 'footer')).toMatchObject({ text: 'Powered by Espotz' });
+    for (const f of FORMATS) {
+      const { texts: { footer }, logos: { espotz } } = t.layouts[f];
+      expect(footer.visible && espotz.visible && footer.align === 'left' && espotz.x === footer.x).toBe(true);
+      expect(espotz.x).toBeLessThan(540);
+      expect(espotz.y - footer.y - footer.h).toBeGreaterThanOrEqual(0);
+      expect(espotz.y - footer.y - footer.h).toBeLessThan(10);
+    }
+  });
+  const older = () => {
+    const t = newTemplate('mine', 'x', 'classic');
+    t.logos = t.logos.filter(d => !d.espotz);
+    for (const f of FORMATS) delete t.layouts[f].logos.espotz;
+    return t;
+  };
+  const saved = (t: Template, more = {}) => ({ templates: [t], purchases: [], reports: [], organizerEc: 0, customs: {}, ...more });
+  const mine = (s: { templates: Template[] }) => s.templates.find(t => t.id === 'mine')!;
+  it('is added once to older drafts, and stays away after being deleted', () => {
+    const next = upgradeState(saved(older()));
+    expect(mine(next).logos.some(d => d.espotz)).toBe(true);
+    expect(errors({ ...mine(next), name: 'Mine', art: { story: 'a', portrait: 'a', square: 'a' }, rightsConfirmed: true })).toEqual([]);
+    expect(mine(upgradeState({ ...next, templates: [older()] })).logos.some(d => d.espotz)).toBe(false);
+  });
+  it('uses a shorter line when a logo sits close by', () => {
+    const t = older();
+    t.layouts.story.logos.sponsor = { ...t.layouts.story.logos.sponsor, x: 430, y: 1812 };
+    t.layouts.story.texts.footer = { ...t.layouts.story.texts.footer, x: 290, w: 500, align: 'center' };
+    expect(addCredit(t).layouts.story.logos.espotz).toMatchObject({ visible: true, x: 50 });
+  });
+  it('never lands on something already there', () => {
+    const t = older();
+    t.layouts.square.logos.sponsor = { ...t.layouts.square.logos.sponsor, x: 40, y: 1020, w: 700, h: 50 };
+    expect(addCredit(t).layouts.square.logos.espotz.visible).toBe(false);
+  });
+  it('leaves bought designs alone', () => {
+    const p = { id: 'p', templateId: 'mine' } as State['purchases'][number];
+    expect(mine(upgradeState(saved(older(), { purchases: [p] }))).logos.some(d => d.espotz)).toBe(false);
+  });
+});
+
+describe('opening saved work', () => {
+  it('says when saved work is broken, so it is not saved over', () => {
+    expect(openSaved({ ...state(), templates: [null as unknown as Template] }, state).broken).toBe(true);
+    expect(openSaved(state(), state).broken).toBe(false);
+    expect(openSaved(undefined, state).broken).toBe(false);
+  });
 });

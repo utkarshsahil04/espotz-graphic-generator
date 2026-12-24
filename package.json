@@ -10,13 +10,16 @@
     "art": "node scripts/make-art.mjs"
   },
   "dependencies": {
+    "@fontsource/abril-fatface": "^5.3.1",
     "@fontsource/anton": "^5.0.0",
     "@fontsource/archivo-black": "^5.3.1",
     "@fontsource/bebas-neue": "^5.0.0",
     "@fontsource/black-ops-one": "^5.3.1",
+    "@fontsource/bungee": "^5.3.1",
     "@fontsource/krona-one": "^5.3.1",
     "@fontsource/permanent-marker": "^5.3.1",
     "@fontsource/poppins": "^5.3.1",
+    "@fontsource/press-start-2p": "^5.3.1",
     "@fontsource/rajdhani": "^5.0.0",
     "@fontsource/roboto-condensed": "^5.0.0",
     "@fontsource/russo-one": "^5.0.0",

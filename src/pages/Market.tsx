@@ -4,7 +4,7 @@ import { readImage } from '../lib/files';
 import { buy, owns } from '../lib/market';
 import { sampleLogo, standingsFor } from '../lib/samples';
 import { useStore } from '../lib/store';
-import { CANVAS, COLOUR_LABELS, EMPTY_CUSTOM, usedColours, type Customisation, type Format, type Template } from '../lib/template';
+import { CANVAS, COLOUR_LABELS, EMPTY_CUSTOM, TRAITS, traitsOf, usedColours, type Customisation, type Format, type Template, type Trait } from '../lib/template';
 import { ScaledPoster } from '../poster/Poster';
 import { download, exportPng } from '../poster/exportPng';
 import { cover } from './Designs';
@@ -18,6 +18,7 @@ const openColours = (t: Template) => usedColours(t).filter(k => t.editableColour
 export function Market() {
   const { state } = useStore();
   const [view, setView] = useState<{ page: 'browse' | 'buy' | 'use'; id?: string }>({ page: 'browse' });
+  const [want, setWant] = useState<Trait | 'all'>('all');
   const t = state.templates.find(x => x.id === view.id);
   if (view.page === 'use' && t && owns(state, t.id)) return <Use template={t} back={() => setView({ page: 'browse' })} />;
 
@@ -34,8 +35,10 @@ export function Market() {
         </>
       )}
       {live.length === 0 && <p className="empty">You own every design that is for sale. New ones appear here after review.</p>}
+      {live.length > 0 && <div className="filter"><Choice label="Show designs for" value={want} options={{ all: 'All', ...TRAITS }} onChange={setWant} /></div>}
+      {live.length > 0 && !live.some(x => want === 'all' || traitsOf(x).includes(want)) && <p className="empty">No design for sale does this yet. Pick All to see the rest.</p>}
       <div className="wall">
-        {live.map(x => (
+        {live.filter(x => want === 'all' || traitsOf(x).includes(want)).map(x => (
           <article key={x.id}>
             <ScaledPoster template={x} format={cover(x)} standings={standingsFor(x)} watermark />
             <h2>{x.name}</h2>
@@ -71,7 +74,9 @@ function BuyDialog({ template, close, done }: { template: Template; close: () =>
   const confirm = () => {
     const r = buy(state, template.id, crypto.randomUUID(), Date.now());
     if (!r.ok) return toast(r.error, true);
-    setState(r.state); toast(`You bought ${template.name}.`); done();
+    setState(r.state);
+    const filled = r.state.customs[template.id];
+    toast(`You bought ${template.name}.${Object.keys(filled.logos).length + Object.keys(filled.texts).length ? ' Your logos and names from last time are already in place.' : ''}`); done();
   };
   return (
     <dialog ref={ref} onClose={close} aria-labelledby="buy-title">
@@ -102,7 +107,7 @@ function Use({ template, back }: { template: Template; back: () => void }) {
   const colours = openColours(template);
   // Only what this size shows. Result layers never appear here, so results cannot be typed in.
   const texts = template.texts.flatMap(d => (d.kind === 'text' && template.layouts[format].texts[d.id]?.visible ? [d] : []));
-  const logos = template.logos.filter(d => !d.rank && template.layouts[format].logos[d.id]?.visible);
+  const logos = template.logos.filter(d => !d.rank && !d.espotz && d.picture === undefined && template.layouts[format].logos[d.id]?.visible);
 
   const logo = async (id: string, file?: File) => {
     if (!file) return;

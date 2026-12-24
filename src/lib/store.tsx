@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { State } from './market';
-import { upgradeState } from './migrate';
+import { openSaved } from './migrate';
 import { seedTemplates } from './samples';
 
 /** Prototype storage: everything stays in this browser (IndexedDB). No server, no real EC. */
@@ -20,7 +20,7 @@ async function kv<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRe
   });
 }
 
-const fresh = (): State => ({ templates: seedTemplates(), purchases: [], reports: [], organizerEc: 1000, customs: {} });
+const fresh = (): State => ({ templates: seedTemplates(), purchases: [], reports: [], organizerEc: 1000, customs: {}, credited: true });
 
 interface Store {
   state: State;
@@ -39,6 +39,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [assets, setAssets] = useState<Record<string, string>>({});
   const [note, setNote] = useState<{ message: string; bad?: boolean } | null>(null);
   const timer = useRef<number>();
+  /** Saving stays off until saved work has been read without errors, so a failed load can never wipe it. */
+  const canSave = useRef(false);
 
   const toast = useCallback((message: string, bad?: boolean) => {
     setNote({ message, bad });
@@ -48,12 +50,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     Promise.all([kv<State | undefined>('readonly', s => s.get('state')), kv<Record<string, string> | undefined>('readonly', s => s.get('assets'))])
-      .then(([s, a]) => { setAssets(a ?? {}); setState(s ? upgradeState(s) : fresh()); })
+      .then(async ([s, a]) => {
+        const { state: next, broken } = openSaved(s, fresh);
+        // One copy from before this visit, in case an update goes wrong.
+        if (s && !broken) await kv('readwrite', x => x.put(s, 'state-backup'));
+        canSave.current = !broken;
+        setAssets(a ?? {}); setState(next);
+        if (broken) {
+          toast('Your saved designs could not be opened. They are still stored and nothing was changed. New work will not be saved until this is fixed.', true);
+          window.clearTimeout(timer.current); // This one stays on screen.
+        }
+      })
       .catch(() => { setState(fresh()); toast('This browser blocks storage, so your work will be lost when you close the page.', true); });
   }, [toast]);
 
   useEffect(() => {
-    if (!state) return;
+    if (!state || !canSave.current) return;
     const id = window.setTimeout(() => {
       Promise.all([kv('readwrite', s => s.put(state, 'state')), kv('readwrite', s => s.put(assets, 'assets'))])
         .catch(() => toast('Could not save. The browser storage may be full.', true));
@@ -67,7 +79,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     saveAsset: dataUrl => { const id = `asset:${crypto.randomUUID()}`; setAssets(a => ({ ...a, [id]: dataUrl })); return id; },
     asset: id => (!id ? undefined : id.startsWith('asset:') ? assets[id] : id),
     toast,
-    reset: () => { setAssets({}); setState(fresh()); },
+    reset: () => { canSave.current = true; setAssets({}); setState(fresh()); },
   }, [state, assets, toast]);
 
   return (

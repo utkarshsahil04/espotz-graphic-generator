@@ -19,7 +19,7 @@ export const FORMATS: Format[] = ['story', 'portrait', 'square'];
 export const TEAMS_PER_POSTER = 16;
 export const MAX_ROWS = 24;
 
-export const FONTS = ['Anton', 'Archivo Black', 'Bebas Neue', 'Black Ops One', 'Krona One', 'Permanent Marker', 'Poppins', 'Rajdhani', 'Roboto Condensed', 'Russo One', 'Saira Condensed', 'Teko'] as const;
+export const FONTS = ['Abril Fatface', 'Anton', 'Archivo Black', 'Bebas Neue', 'Black Ops One', 'Bungee', 'Krona One', 'Permanent Marker', 'Poppins', 'Press Start 2P', 'Rajdhani', 'Roboto Condensed', 'Russo One', 'Saira Condensed', 'Teko'] as const;
 export type FontName = (typeof FONTS)[number];
 
 export const COLOUR_LABELS = {
@@ -34,8 +34,8 @@ export const COLOUR_LABELS = {
   rowBar: 'Row bar',
   rowBarAlt: 'Row bar, alternate',
   rowText: 'Row text',
-  cellBar: 'Tinted columns',
-  cellText: 'Tinted column text',
+  cellBar: 'Coloured columns and points bars',
+  cellText: 'Coloured column text',
   topBar: 'Top teams bar',
   topText: 'Top teams text',
   points: 'Total points',
@@ -47,14 +47,22 @@ export const COLOUR_KEYS = Object.keys(COLOUR_LABELS) as ColourKey[];
 export interface Box { x: number; y: number; w: number; h: number }
 export type Align = 'left' | 'center' | 'right';
 
-export const BAR_STYLES = { none: 'None', solid: 'Square', round: 'Rounded', pill: 'Pill', slant: 'Slanted', arrow: 'Arrow ends', outline: 'Outline' } as const;
+export const BAR_STYLES = { none: 'None', solid: 'Square', round: 'Rounded', pill: 'Pill', slant: 'Slanted', arrow: 'Arrow ends', tag: 'Flag end', outline: 'Outline' } as const;
 export type BarStyle = keyof typeof BAR_STYLES;
+/** Everything a box or decoration can look like. */
+export const SHAPES = { ...BAR_STYLES, circle: 'Circle', hexagon: 'Hexagon', ticket: 'Ticket', corner: 'Corner triangle', brackets: 'Corner brackets', stripes: 'Stripes', dots: 'Dots', fade: 'Fade out' } as const;
+export type ShapeStyle = keyof typeof SHAPES;
+export const EFFECTS = { none: 'Plain', shadow: 'Shadow', glow: 'Glow', hollow: 'Hollow', echo: 'Double' } as const;
+export type TextEffect = keyof typeof EFFECTS;
 export const ROW_STYLES = { ...BAR_STYLES, line: 'Line below', art: 'Your row artwork' } as const;
 export type RowStyle = keyof typeof ROW_STYLES;
 
 /** Numbers a result layer can show. */
 export const RESULT_FIELDS = { team: 'Team name', tag: 'Short team name', total: 'Total points', finish: 'Finish points', position: 'Position points', wins: 'Wins' } as const;
 export type ResultField = keyof typeof RESULT_FIELDS;
+/** Which list a "team at place 1" is taken from, so a design can show the team with the most finishes. */
+export const RANK_BY = { rank: 'Final standings', finish: 'Most finish points', wins: 'Most wins', position: 'Most position points' } as const;
+export type RankBy = keyof typeof RANK_BY;
 
 /**
  * text:   the organizer can rewrite it.
@@ -64,9 +72,19 @@ export type ResultField = keyof typeof RESULT_FIELDS;
 export type TextDef =
   | { id: string; name: string; kind: 'text'; text: string }
   | { id: string; name: string; kind: 'shape' }
-  | { id: string; name: string; kind: 'result'; rank: number; field: ResultField; pattern: string };
-/** With a rank, the logo is that team's logo. Without one, the organizer uploads it. */
-export interface LogoDef { id: string; name: string; rank?: number }
+  | { id: string; name: string; kind: 'result'; rank: number; by?: RankBy; field: ResultField; pattern: string };
+/**
+ * With a rank, the logo is that team's logo. With a picture, it is the designer's own cut-out art,
+ * which stays locked (an empty string is a space still waiting for one). Otherwise the organizer uploads it.
+ */
+export interface LogoDef { id: string; name: string; rank?: number; by?: RankBy; picture?: string; /** The Espotz logo. Nobody uploads it, and organizers cannot change it. */ espotz?: true }
+
+/** Where "Powered by Espotz" and the logo under it go, given the left edge. */
+export const CREDIT: Record<Format, { y: number; text: { w: number; h: number }; logo: { w: number; h: number; down: number } }> = {
+  story: { y: 1806, text: { w: 420, h: 40 }, logo: { w: 150, h: 52, down: 46 } },
+  portrait: { y: 1278, text: { w: 340, h: 26 }, logo: { w: 101, h: 35, down: 29 } },
+  square: { y: 1022, text: { w: 300, h: 22 }, logo: { w: 81, h: 28, down: 24 } },
+};
 
 export interface TextSlot extends Box {
   visible: boolean;
@@ -76,11 +94,18 @@ export interface TextSlot extends Box {
   /** Degrees. */
   rotate: number; lean: number;
   opacity: number; shadow: boolean;
-  box: BarStyle; boxColour: ColourKey;
+  /** Replaces shadow, which older designs still use. Glow and Double use boxColour. */
+  effect?: TextEffect;
+  box: ShapeStyle; boxColour: ColourKey;
 }
 export const TILES = { none: 'None', square: 'White tile', circle: 'White circle' } as const;
 export type Tile = keyof typeof TILES;
-export interface LogoSlot extends Box { visible: boolean; tile: Tile }
+export interface LogoSlot extends Box {
+  visible: boolean; tile: Tile;
+  rotate?: number; opacity?: number; flip?: boolean;
+  /** Pictures may run off the edge of the poster. */
+  bleed?: boolean;
+}
 
 export const COLUMN_KEYS = ['rank', 'logo', 'team', 'matches', 'wins', 'finish', 'position', 'bonus', 'total'] as const;
 export type ColumnKey = (typeof COLUMN_KEYS)[number];
@@ -109,6 +134,10 @@ export interface TableSlot {
   names: 'full' | 'tag'; namesUpper: boolean;
   rankStyle: RankStyle; winHead: WinHead;
   logoTile: Tile; totalBox: BarStyle;
+  /** Draws a bar behind each row, as long as the team's share of the winner's points. */
+  meter?: boolean;
+  /** Pixels each row moves sideways from the one above it. */
+  stagger?: number;
   order: ColumnKey[];
   columns: Record<ColumnKey, Column>;
 }
@@ -124,6 +153,10 @@ export interface Arrangement {
   texts: TextDef[];
   logos: LogoDef[];
   layouts: Record<Format, Layout>;
+  /** Layer ids from back to front, the table included. */
+  order?: string[];
+  /** Layers that cannot be dragged on the poster by accident. */
+  locked?: string[];
 }
 
 export type Status = 'draft' | 'review' | 'changes' | 'live' | 'removed';
@@ -165,6 +198,36 @@ export const EMPTY_CUSTOM: Customisation = { colours: {}, texts: {}, logos: {} }
 export const TABLE = 'table';
 export const layerName = (t: Arrangement, id: string) => (id === TABLE ? 'Standings table' : t.texts.find(d => d.id === id)?.name ?? t.logos.find(d => d.id === id)?.name ?? id);
 
+export const effectOf = (s: TextSlot): TextEffect => s.effect ?? (s.shadow ? 'shadow' : 'none');
+
+export type LayerKind = 'table' | 'text' | 'result' | 'shape' | 'logo' | 'team' | 'picture' | 'espotz';
+export function layerKind(t: Pick<Arrangement, 'texts' | 'logos'>, id: string): LayerKind {
+  if (id === TABLE) return 'table';
+  const logo = t.logos.find(d => d.id === id);
+  if (logo) return logo.espotz ? 'espotz' : logo.picture !== undefined ? 'picture' : logo.rank ? 'team' : 'logo';
+  return t.texts.find(d => d.id === id)?.kind ?? 'shape';
+}
+
+/** Every layer from back to front. Layers missing from the saved order go on top. */
+export function stackOf(t: Pick<Arrangement, 'texts' | 'logos' | 'order'>): string[] {
+  const shapes = t.texts.filter(d => d.kind === 'shape').map(d => d.id), words = t.texts.filter(d => d.kind !== 'shape').map(d => d.id);
+  const all = [...shapes, TABLE, ...t.logos.map(d => d.id), ...words];
+  if (!t.order) return all;
+  const kept = t.order.filter((id, i) => all.includes(id) && t.order!.indexOf(id) === i);
+  return [...kept, ...all.filter(id => !kept.includes(id))];
+}
+
+/** Puts a layer at a place in the stack: 0 is the back. */
+export function restack<T extends Arrangement>(t: T, id: string, to: number): T {
+  const rest = stackOf(t).filter(x => x !== id);
+  rest.splice(Math.max(0, Math.min(rest.length, to)), 0, id);
+  return { ...t, order: rest };
+}
+
+/** The team at a place in the final standings, or in a list such as most finish points. Ties go to the better final rank. */
+export const teamAt = (standings: Standing[], rank: number, by: RankBy = 'rank'): Standing | undefined =>
+  by === 'rank' ? standings.find(s => s.rank === rank) : [...standings].sort((a, b) => b[by] - a[by] || a.rank - b.rank)[rank - 1];
+
 const FILLER = /^(team|the|esports?|gaming|official|club)$/i;
 /**
  * Short names for one poster. Espotz teams have none yet, so they are made from the full name:
@@ -190,7 +253,7 @@ export function teamTags(standings: Pick<Standing, 'rank' | 'team' | 'tag'>[]): 
 }
 
 export function resultText(def: Extract<TextDef, { kind: 'result' }>, standings: Standing[]): string | null {
-  const row = standings.find(s => s.rank === def.rank);
+  const row = teamAt(standings, def.rank, def.by);
   if (!row) return null;
   return def.pattern.replace('{value}', String(def.field === 'tag' ? teamTags(standings).get(row.rank) : row[def.field]));
 }
@@ -200,7 +263,11 @@ export function rankText(rank: number, style: RankStyle): string {
 }
 
 export const perBlock = (t: TableSlot) => Math.ceil(t.rows / t.split);
-export const blockWidth = (t: TableSlot) => Math.floor((t.w - t.splitGap * (t.split - 1)) / t.split);
+/** Distance from the start of one list to the start of the next. */
+export const blockPitch = (t: TableSlot) => Math.floor((t.w - t.splitGap * (t.split - 1)) / t.split) + t.splitGap;
+export const blockWidth = (t: TableSlot) => blockPitch(t) - t.splitGap - Math.abs(t.stagger ?? 0) * (perBlock(t) - 1);
+/** How far a row is moved sideways, always inside the table. */
+export const rowShift = (t: TableSlot, i: number) => { const s = t.stagger ?? 0; return s >= 0 ? s * i : -s * (perBlock(t) - 1 - i); };
 export const tableHeight = (t: TableSlot) => (t.headerH ? t.headerH + t.gap : 0) + perBlock(t) * (t.rowH + t.gap) - t.gap;
 export const shownColumns = (t: TableSlot) => t.order.filter(k => t.columns[k].visible);
 
@@ -208,6 +275,23 @@ export function layerBox(layout: Layout, id: string): Box {
   if (id === TABLE) return { x: layout.table.x, y: layout.table.y, w: layout.table.w, h: tableHeight(layout.table) };
   return layout.texts[id] ?? layout.logos[id];
 }
+
+/** The space a layer really takes up once it is turned. Small tilts are ignored, because they hang over on purpose. */
+export function boundsOf(b: Box, rotate = 0): Box {
+  const a = (rotate * Math.PI) / 180, sin = Math.abs(Math.sin(a)), cos = Math.abs(Math.cos(a));
+  if (sin < 0.25) return { x: b.x, y: b.y, w: b.w, h: b.h };
+  const w = Math.round(b.w * cos + b.h * sin), h = Math.round(b.w * sin + b.h * cos);
+  return { x: Math.round(b.x + (b.w - w) / 2), y: Math.round(b.y + (b.h - h) / 2), w, h };
+}
+export const layerBounds = (layout: Layout, id: string): Box => boundsOf(layerBox(layout, id), layout.texts[id]?.rotate ?? layout.logos[id]?.rotate);
+/** The parts of the poster a layer really fills. Two lists leave a free gap between them. */
+export function layerAreas(layout: Layout, id: string): Box[] {
+  const all = layerBounds(layout, id), t = layout.table;
+  if (id !== TABLE || t.split === 1) return [all];
+  return [0, 1].map(i => ({ ...all, x: t.x + i * blockPitch(t), w: blockWidth(t) }));
+}
+/** A box that covers the given area once turned a quarter, for headings that run up the side. */
+export const upright = (x: number, y: number, w: number, h: number) => ({ x: x + (w - h) / 2, y: y + (h - w) / 2, w: h, h: w, rotate: -90 });
 
 /** Colours that show up somewhere on the design, so nobody is offered one that does nothing. */
 export function usedColours(t: Template): ColourKey[] {
@@ -218,7 +302,7 @@ export function usedColours(t: Template): ColourKey[] {
       const s = texts[def.id];
       if (!s?.visible) continue;
       if (def.kind !== 'shape') used.add(s.colour);
-      if (s.box !== 'none') used.add(s.boxColour);
+      if (s.box !== 'none' || (def.kind !== 'shape' && ['glow', 'echo'].includes(effectOf(s)))) used.add(s.boxColour);
     }
     const cols = shownColumns(table);
     used.add('rowText').add('points');
@@ -227,6 +311,7 @@ export function usedColours(t: Template): ColourKey[] {
     if (table.rowStyle !== 'none' && !(table.rowStyle === 'art' && !t.rowArtTint)) used.add('rowBar').add('rowBarAlt');
     if (table.highlight) used.add('topBar').add('topText');
     if (table.totalBox !== 'none') used.add('pointsBox');
+    if (table.meter) used.add('cellBar');
     if (cols.some(k => table.columns[k].tint)) used.add('cellBar').add('cellText');
   }
   return COLOUR_KEYS.filter(k => used.has(k));
@@ -286,12 +371,12 @@ export function setSplit(table: TableSlot, split: 1 | 2): TableSlot {
   if (split === table.split) return table;
   const height = tableHeight(table);
   const columns = Object.fromEntries(COLUMN_KEYS.map(k => [k, { ...table.columns[k], w: split === 2 ? SPLIT_WIDTHS[k] : Math.round(SPLIT_WIDTHS[k] * 1.85), ...(split === 2 && SPLIT_LABELS[k] && { label: SPLIT_LABELS[k] }) }])) as Record<ColumnKey, Column>;
-  let next = flowColumns(fitRows({ ...table, split, columns }, height));
-  const roomy = table.names === 'tag' ? 90 : SPLIT_WIDTHS.team;
-  for (const k of LEAST_IMPORTANT) {
-    if (split === 1 || next.columns.team.w >= roomy) break;
-    next = flowColumns({ ...next, columns: { ...next.columns, [k]: { ...next.columns[k], visible: false } } });
-  }
+  let next = flowColumns(fitRows({ ...table, split, columns, stagger: 0 }, height));
+  const cramped = () => split === 2 && next.columns.team.w < (next.names === 'tag' ? 90 : SPLIT_WIDTHS.team);
+  for (const k of LEAST_IMPORTANT) if (cramped()) next = flowColumns({ ...next, columns: { ...next.columns, [k]: { ...next.columns[k], visible: false } } });
+  // A narrow table has no room for two sets of full names.
+  if (cramped()) next = { ...next, names: 'tag' };
+  if (cramped()) next = flowColumns({ ...next, columns: { ...next.columns, logo: { ...next.columns.logo, visible: false } } });
   return next;
 }
 
@@ -304,15 +389,18 @@ export function fitRows(table: TableSlot, height: number): TableSlot {
 }
 
 /** Keeps a box inside the poster. */
-export function clampBox<T extends Box>(b: T, format: Format): T {
+export function clampBox<T extends Box>(b: T, format: Format, rotate = 0, bleed = false): T {
   const c = CANVAS[format];
-  const w = Math.round(Math.min(Math.max(b.w, 24), c.w)), h = Math.round(Math.min(Math.max(b.h, 6), c.h));
-  return { ...b, w, h, x: Math.round(Math.min(Math.max(b.x, 0), c.w - w)), y: Math.round(Math.min(Math.max(b.y, 0), c.h - h)) };
+  const onSide = Math.abs(Math.sin((rotate * Math.PI) / 180)) > 0.7, over = bleed ? 1.6 : 1;
+  const w = Math.round(Math.min(Math.max(b.w, 24), (onSide ? c.h : c.w) * over)), h = Math.round(Math.min(Math.max(b.h, 6), (onSide ? c.w : c.h) * over));
+  const seen = boundsOf({ x: b.x, y: b.y, w, h }, rotate);
+  const keep = (at: number, size: number, limit: number) => (bleed ? Math.min(Math.max(at, 60 - size), limit - 60) : Math.min(Math.max(at, 0), Math.max(0, limit - size)));
+  return { ...b, w, h, x: Math.round(b.x + keep(seen.x, seen.w, c.w) - seen.x), y: Math.round(b.y + keep(seen.y, seen.h, c.h) - seen.y) };
 }
 
 /** Moves or resizes any layer, applying each layer's own rules. */
 export function placeLayer(layout: Layout, id: string, box: Box, format: Format): Layout {
-  const b = clampBox(box, format);
+  const b = clampBox(box, format, layout.texts[id]?.rotate ?? layout.logos[id]?.rotate, layout.logos[id]?.bleed);
   if (layout.texts[id]) return { ...layout, texts: { ...layout.texts, [id]: { ...layout.texts[id], x: b.x, y: b.y, w: b.w, h: b.h } } };
   if (layout.logos[id]) return { ...layout, logos: { ...layout.logos, [id]: { ...layout.logos[id], x: b.x, y: b.y, w: b.w, h: b.h } } };
   if (id !== TABLE) return layout;
@@ -326,22 +414,34 @@ export const textSlot = (s: Partial<TextSlot> & Box): TextSlot => ({
 });
 export const logoSlot = (s: Partial<LogoSlot> & Box): LogoSlot => ({ visible: true, tile: 'none', ...s });
 
-/** Adds a layer to every format, in the middle of the poster, ready to be dragged into place. */
-export function addLayer(t: Template, def: { text: TextDef } | { logo: LogoDef }): Template {
-  const layouts = { ...t.layouts };
-  for (const f of FORMATS) {
-    const { w, h } = CANVAS[f], l = layouts[f];
-    if ('text' in def) {
-      const shape = def.text.kind === 'shape';
-      layouts[f] = { ...l, texts: { ...l.texts, [def.text.id]: textSlot({ x: w / 2 - 250, y: Math.round(h * 0.06), w: 500, h: shape ? 120 : 70, size: 52, ...(shape && { box: 'solid', boxColour: 'panel' }) }) } };
-    } else layouts[f] = { ...l, logos: { ...l.logos, [def.logo.id]: logoSlot({ x: w / 2 - 70, y: Math.round(h * 0.06), w: 140, h: 140 }) } };
-  }
-  return 'text' in def ? { ...t, layouts, texts: [...t.texts, def.text] } : { ...t, layouts, logos: [...t.logos, def.logo] };
-}
-
 export function removeLayer(t: Template, id: string): Template {
   const drop = <V,>(r: Record<string, V>) => Object.fromEntries(Object.entries(r).filter(([k]) => k !== id));
   const layouts = { ...t.layouts };
   for (const f of FORMATS) layouts[f] = { ...layouts[f], texts: drop(layouts[f].texts), logos: drop(layouts[f].logos) };
-  return { ...t, layouts, texts: t.texts.filter(d => d.id !== id), logos: t.logos.filter(d => d.id !== id) };
+  return { ...t, layouts, texts: t.texts.filter(d => d.id !== id), logos: t.logos.filter(d => d.id !== id), ...(t.order && { order: t.order.filter(x => x !== id) }), ...(t.locked && { locked: t.locked.filter(x => x !== id) }) };
+}
+
+/** Swaps the arrangement but keeps words and pictures the designer already put in layers with the same job. */
+export function applyArrangement(t: Template, next: Arrangement): Template {
+  return {
+    ...t, order: undefined, locked: undefined, ...next,
+    texts: next.texts.map(d => { const old = t.texts.find(x => x.id === d.id); return d.kind === 'text' && old?.kind === 'text' ? { ...d, text: old.text } : d; }),
+    logos: next.logos.map(d => { const old = d.picture !== undefined && t.logos.find(x => x.picture); return old ? { ...d, picture: old.picture } : d; }),
+  };
+}
+
+/** What a design is good for, worked out from its layers, so the filters are never wrong. */
+export const TRAITS = { winner: 'Shows the winner', stats: 'Top performers', picture: 'Big picture', many: '24 teams', simple: 'Simple' } as const;
+export type Trait = keyof typeof TRAITS;
+export function traitsOf(t: Arrangement): Trait[] {
+  const results = t.texts.filter(d => d.kind === 'result');
+  const table = t.layouts.portrait.table;
+  const has: Record<Trait, boolean> = {
+    winner: results.some(d => d.rank === 1 && (d.by ?? 'rank') === 'rank'),
+    stats: results.some(d => (d.by ?? 'rank') !== 'rank'),
+    picture: t.logos.some(d => d.picture !== undefined),
+    many: table.startRank - 1 + table.rows >= 24,
+    simple: results.length === 0 && t.texts.length + t.logos.length <= 8,
+  };
+  return (Object.keys(TRAITS) as Trait[]).filter(k => has[k]);
 }

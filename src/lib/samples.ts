@@ -33,15 +33,17 @@ export type TestCase = keyof typeof TEST_CASES;
 
 export function sampleStandings(test: TestCase = 'normal', withBonus = false): Standing[] {
   return TEAMS.slice(0, test === 'few' ? 5 : test === 'many' ? 24 : 16).map(([team, colour], i) => {
-    const wins = [4, 3, 2, 2, 1, 1, 1, 1, 1][i] ?? 0;
+    const wins = [3, 4, 2, 2, 1, 1, 1, 1, 1][i] ?? 0;
     const finish = i > 15 ? 26 - i : 71 - i * 4 + ((i * 7) % 5);
     const position = Math.max(1, 58 - i * 4 + ((i * 3) % 4) - 2);
+    // Third place fights more than it survives, so "most finishes" is not simply the winner.
+    const fights = i === 2 ? 9 : 0;
     const bonus = withBonus ? 25 - i : 0;
     return {
       rank: i + 1,
       team: test === 'long' ? LONG[i % LONG.length] : team,
       logo: test === 'noLogos' ? null : emblem(team, colour, i),
-      matches: 18, wins, finish, position, bonus, total: finish + position + bonus,
+      matches: 18, wins, finish: finish + fights, position: position - fights, bonus, total: finish + position + bonus,
     };
   });
 }
@@ -81,6 +83,22 @@ const SEEDS: Seed[] = [
     colours: { title: '#ffffff', subtitle: '#ffffff', accent: '#ffd21f', accentText: '#1c060b', panel: '#ffffff', headerBar: '#b30f27', headerText: '#ffffff', rowBar: '#e3c9cd', rowBarAlt: '#e3c9cd', rowText: '#1c060b', points: '#b30f27' } },
   { id: 'glacier', name: 'Glacier', by: 'Mira Sen', price: 380, layout: 'framed', description: 'Faceted ice, light at the top and deep at the bottom.',
     colours: { title: '#0b3a5c', subtitle: '#14527d', footer: '#e6f6fb', accent: '#0b3a5c', accentText: '#ffffff', panel: '#f4fbfd', headerBar: '#0b3a5c', headerText: '#ffffff', rowBar: '#a9d3e0', rowBarAlt: '#a9d3e0', rowText: '#0b2f4a', points: '#b4234a' }, extra: { status: 'review' } },
+  { id: 'sortie', name: 'Sortie', by: 'Anouk Das', price: 650, layout: 'sidePicture', description: 'A cut-out pilot stands beside the results. The picture is its own layer.',
+    colours: { title: '#2b0f0a', subtitle: '#2b0f0a', footer: '#ffffff', accent: '#fff0c2', headerBar: '#2b0f0a', headerText: '#fff0c2', rowBar: '#2b0f0a', rowBarAlt: '#3d1710', rowText: '#ffffff', points: '#ffc94d', topBar: '#fff0c2', topText: '#2b0f0a' } },
+  { id: 'coin-op', name: 'Coin-op', by: 'Dev Kapoor', price: 550, layout: 'tiles', description: 'Arcade tiles for the champion, the most finishes and the most wins.',
+    colours: { title: '#ffffff', footer: '#ffffff', accent: '#ffd23f', accentText: '#10143a', panel: '#1f2870', headerBar: '#ff5d8f', headerText: '#10143a', rowBar: '#171d57', rowBarAlt: '#1f2870', rowText: '#ffffff', points: '#10143a', pointsBox: '#8fe3ff', topBar: '#ffd23f', topText: '#10143a' }, tweak: l => { l.texts.winnerPoints.colour = 'rowText'; } },
+  { id: 'late-edition', name: 'Late Edition', by: 'Mira Sen', price: 500, layout: 'frontPage', description: 'Tomorrow morning’s paper, with the winner as the headline.',
+    colours: { title: '#1b1015', subtitle: '#3a1c22', footer: '#3a1c22', accent: '#1b1015', headerBar: '#1b1015', headerText: '#ffd9d1', rowBar: '#c98b82', rowBarAlt: '#c98b82', rowText: '#1b1015', points: '#0b2f8f' } },
+  { id: 'downpour', name: 'Downpour', by: 'Anouk Das', price: 450, layout: 'race', description: 'Monsoon rain, and bars that show how close the race was.',
+    colours: { title: '#ffe14d', subtitle: '#d8fbf7', footer: '#d8fbf7', rowBar: '#062029', rowBarAlt: '#062029', rowText: '#ffffff', cellBar: '#14707a', points: '#ffffff', topBar: '#ffe14d', topText: '#062029' } },
+  { id: 'slipstream', name: 'Slipstream', by: 'Dev Kapoor', price: 500, layout: 'stairs', description: 'Every row steps sideways, so the whole list leans into the corner.',
+    colours: { title: '#0d2680', subtitle: '#0d2680', footer: '#0d2680', accent: '#ff6a2b', accentText: '#1a0a02', headerText: '#0d2680', rowBar: '#1746d1', rowBarAlt: '#12389f', rowText: '#ffffff', points: '#ffffff', topBar: '#ff6a2b', topText: '#1a0a02' } },
+  { id: 'night-market', name: 'Night Market', by: 'Mira Sen', price: 420, layout: 'sidebar', description: 'A glowing sign up the side and warm bulbs overhead.',
+    colours: { title: '#ffe9f1', subtitle: '#ffffff', footer: '#ffffff', accent: '#27d5cc', accentText: '#0d0718', headerBar: '#ff3d81', headerText: '#ffb9d1', rowBar: '#26123a', rowBarAlt: '#321a4a', rowText: '#ffffff', points: '#ffd27a', topBar: '#ff3d81', topText: '#14040b' } },
+  { id: 'final-call', name: 'Final Call', by: 'Anouk Das', price: 480, layout: 'ticket', description: 'A boarding pass for the grand finals, with the winner on the stub.',
+    colours: { title: '#ffffff', footer: '#e9f7f2', panel: '#fff6e0', headerBar: '#0f6b74', headerText: '#ffffff', rowBar: '#dccfa9', rowBarAlt: '#dccfa9', rowText: '#0a3140', points: '#b8391a' } },
+  { id: 'strike', name: 'Strike', by: 'Dev Kapoor', price: 520, layout: 'centre', description: 'An old matchbox label, with the winner lit up in the middle.',
+    colours: { title: '#ffd62e', subtitle: '#fff3d6', footer: '#ffe9c9', accent: '#cf2a1b', accentText: '#fff3d6', panel: '#ffcf2b', headerBar: '#0b3b3a', headerText: '#ffe28a', rowBar: '#fff3d6', rowBarAlt: '#ffe6b0', rowText: '#1c1210', points: '#a81d10', topBar: '#0b3b3a', topText: '#ffe28a' } },
 ];
 
 export function seedTemplates(): Template[] {
@@ -88,6 +106,8 @@ export function seedTemplates(): Template[] {
     const t: Template = { ...newTemplate(`sample-${s.id}`, s.by, s.layout), name: s.name, description: s.description, priceEc: s.price, status: 'live', rightsConfirmed: true, ...s.extra };
     t.colours = { ...t.colours, ...s.colours };
     for (const f of FORMATS) { t.art[f] = `/art/${s.id}-${f}.webp`; s.tweak?.(t.layouts[f]); }
+    // Samples show the finished look, so an empty picture space gets the sample pilot.
+    t.logos = t.logos.map(d => (d.picture === '' ? { ...d, picture: '/art/pilot.webp' } : d));
     return t;
   });
 }

@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/abril-fatface':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/anton':
         specifier: ^5.0.0
         version: 5.3.1
@@ -20,6 +23,9 @@ importers:
       '@fontsource/black-ops-one':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/bungee':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/krona-one':
         specifier: ^5.3.1
         version: 5.3.1
@@ -27,6 +33,9 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/poppins':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/press-start-2p':
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/rajdhani':
@@ -323,6 +332,9 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@fontsource/abril-fatface@5.3.1':
+    resolution: {integrity: sha512-YpdrHgEDl2vhUW5hfylpkHvqzAAchMdVEIp8vUm4OGMsSW+CoIM8Mkv9W09O2WkSTPleJ8VxDYlCnjyC6V3Faw==}
+
   '@fontsource/anton@5.3.1':
     resolution: {integrity: sha512-pwBxmiujC534yqy9tn2AXtBTavn9tXFADurVOSJmcu6W3QFTNr4A9r+u/BP50dJBDljkByH+neXr7ISteKt0Fg==}
 
@@ -335,6 +347,9 @@ packages:
   '@fontsource/black-ops-one@5.3.1':
     resolution: {integrity: sha512-Rv7jvI5B30Op4aTKPEaLrsWky0QbC04RCfK5d1wgsZ4/L0uEBL+Rclx147yGa23HGMHFJwlR97Yr+HQZupLylQ==}
 
+  '@fontsource/bungee@5.3.1':
+    resolution: {integrity: sha512-F7CyyMN6ubuoWDWUMfwJlVYU1fDuCBzXGXAJ9f5G0mwNZX/J/sIbgKkQOvTIGoOIg7urE5mr2QUyu9gvVhXTvQ==}
+
   '@fontsource/krona-one@5.3.1':
     resolution: {integrity: sha512-naRZLv8kZ0e7kEKG9puFkUIv0wg6XvYapL6XpAUP8RdgXLG2EmFmqF99zgWnn70lENeJ/LduuQxfK7ewPg9tFA==}
 
@@ -343,6 +358,9 @@ packages:
 
   '@fontsource/poppins@5.3.1':
     resolution: {integrity: sha512-sH7ktN6Hs8VatX6SgvQCVDXk3HonZZNMPhjJT3PaY/4qhzDWKDcqydQG/550sqbjiSLrEqHTsr0EnAT+zcgq/A==}
+
+  '@fontsource/press-start-2p@5.3.1':
+    resolution: {integrity: sha512-dyMnUtvCuQsIDrPk77UkTeqzw2YO+7wsmOJcxaGlf3s1WQ6WDXqVO3SBpkBfZZLvUtegLAKkbRoMyUZK7g+OSA==}
 
   '@fontsource/rajdhani@5.3.1':
     resolution: {integrity: sha512-2rE8x/2ITnmSPlzmSC050mY7E3D/JYxKtNwKHj1BsMemLa7XpNnJEZz0Bf/KxYIIU2NOfuimKArutW3NePeHyw==}
@@ -1231,6 +1249,8 @@ snapshots:
   '@esbuild/win32-x64@0.25.12':
     optional: true
 
+  '@fontsource/abril-fatface@5.3.1': {}
+
   '@fontsource/anton@5.3.1': {}
 
   '@fontsource/archivo-black@5.3.1': {}
@@ -1239,11 +1259,15 @@ snapshots:
 
   '@fontsource/black-ops-one@5.3.1': {}
 
+  '@fontsource/bungee@5.3.1': {}
+
   '@fontsource/krona-one@5.3.1': {}
 
   '@fontsource/permanent-marker@5.3.1': {}
 
   '@fontsource/poppins@5.3.1': {}
+
+  '@fontsource/press-start-2p@5.3.1': {}
 
   '@fontsource/rajdhani@5.3.1': {}
 

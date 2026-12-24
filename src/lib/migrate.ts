@@ -1,7 +1,8 @@
+import { overlap } from './checks';
 import { LAYOUTS, columns } from './layouts';
 import type { State } from './market';
 import { seedTemplates } from './samples';
-import { flowColumns, logoSlot, textSlot, type Align, type ColourKey, type ColumnKey, type FontName, type Format, type Layout, type RowStyle, type Status, type Template } from './template';
+import { CREDIT, FORMATS, TABLE, flowColumns, layerAreas, layerKind, logoSlot, stackOf, textSlot, type Align, type ColourKey, type ColumnKey, type FontName, type Format, type Layout, type RowStyle, type Status, type Template } from './template';
 
 /** What this prototype saved before layouts became free-form. */
 interface V1Column { w: number; label: string; align: Align; visible: boolean }
@@ -37,11 +38,29 @@ export function upgradeTemplate(old: V1Template): Template {
   for (const f of ['story', 'square'] as const) for (const k of V1_COLUMNS) layouts[f].table.columns[k].visible = old.layouts[f].table.columns[k].visible;
   for (const f of ['story', 'square'] as const) layouts[f].table = flowColumns(layouts[f].table);
   return {
-    ...old, version: 2, texts: base.texts, logos: base.logos, formats: ['story', 'square'], layouts,
+    ...old, version: 2, texts: base.texts, logos: base.logos.filter(d => !d.espotz), formats: ['story', 'square'], layouts,
     art: { ...old.art, portrait: null }, colours: { ...plain, ...old.colours } as Template['colours'], editableColours: old.editableColours as ColourKey[],
   };
 }
 const newColours = () => seedTemplates()[0].colours;
+
+/** Puts the Espotz logo under "Powered by Espotz" on a design saved before it existed. */
+export function addCredit(t: Template): Template {
+  const line = t.texts.find(d => d.kind === 'text' && /powered by espotz/i.test(d.text));
+  if (!line || t.logos.some(d => d.espotz)) return t;
+  const layouts = { ...t.layouts };
+  for (const f of FORMATS) {
+    const l = layouts[f], s = l.texts[line.id], c = CREDIT[f];
+    const taken = stackOf(t).filter(id => id !== line.id && !['shape', 'picture'].includes(layerKind(t, id)) && (id === TABLE || (l.texts[id] ?? l.logos[id])?.visible)).flatMap(id => layerAreas(l, id));
+    const left = s.align === 'left' ? s.x : 50, own = { left: s.x, center: s.x + (s.w - c.logo.w) / 2, right: s.x + s.w - c.logo.w }[s.align];
+    // Bottom left first. If something is already there, the line keeps its side and the logo goes under it.
+    const spots = [...[1, 0.7].map(k => ({ text: { x: left, w: Math.round(c.text.w * k), align: 'left' as const }, x: left })), { text: {}, x: own }]
+      .map(o => ({ text: { ...s, ...o.text, y: c.y, h: c.text.h }, logo: { x: o.x, y: c.y + c.logo.down, w: c.logo.w, h: c.logo.h } }));
+    const free = spots.find(o => !taken.some(b => overlap(b, o.text) || overlap(b, o.logo)));
+    layouts[f] = { ...l, texts: free ? { ...l.texts, [line.id]: free.text } : l.texts, logos: { ...l.logos, espotz: logoSlot({ ...(free ?? spots[0]).logo, visible: s.visible && !!free }) } };
+  }
+  return { ...t, layouts, logos: [...t.logos, { id: 'espotz', name: 'Espotz logo', espotz: true }] };
+}
 
 type Saved = Omit<State, 'templates'> & { templates: (Template | V1Template)[] };
 
@@ -53,6 +72,13 @@ export function upgradeState(saved: Saved): State {
     const before = old.get(t.id);
     return before?.version === 2 ? { ...t, status: before.status, reviewNote: before.reviewNote } : t;
   });
-  const kept = saved.templates.filter(t => bought.has(t.id) || !t.id.startsWith('sample-')).map(t => (t.version === 2 ? t : upgradeTemplate(t)));
-  return { ...saved, templates: [...samples, ...kept] };
+  const kept = saved.templates.filter(t => bought.has(t.id) || !t.id.startsWith('sample-')).map(t => (t.version === 2 ? t : upgradeTemplate(t))).map(t => (saved.credited || bought.has(t.id) ? t : addCredit(t)));
+  return { ...saved, credited: true, templates: [...samples, ...kept] };
+}
+
+/** Opens saved work. If it cannot be read, broken is true and the caller must not save over it. */
+export function openSaved(saved: State | undefined, fresh: () => State): { state: State; broken: boolean } {
+  if (!saved) return { state: fresh(), broken: false };
+  try { return { state: upgradeState(saved), broken: false }; }
+  catch (e) { console.error('Saved designs could not be opened', e); return { state: fresh(), broken: true }; }
 }

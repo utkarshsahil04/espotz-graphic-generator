@@ -1,24 +1,24 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { CANVAS, TABLE, layerBox, layerName, moveDivider, placeLayer, shownColumns, type ColumnKey, type Format, type Layout, type Template } from '../lib/template';
+import { CANVAS, TABLE, layerBounds, layerBox, layerName, moveDivider, placeLayer, rowShift, shownColumns, stackOf, type ColumnKey, type Format, type Layout, type Template } from '../lib/template';
 
 interface Props {
   template: Template; format: Format; scale: number; selected: string | null;
   onSelect: (id: string | null) => void;
   /** start = true on the first change of a drag, so the whole drag is one undo step. */
   onChange: (next: Layout, start: boolean) => void;
+  /** Double-click on a layer. */
+  onEdit: () => void;
 }
 type Mode = 'move' | 'size' | ColumnKey;
 
-export function SlotOverlay({ template, format, scale, selected, onSelect, onChange }: Props) {
+export function SlotOverlay({ template, format, scale, selected, onSelect, onChange, onEdit }: Props) {
   const layout = template.layouts[format];
   const drag = useRef<{ mode: Mode; id: string; px: number; py: number; from: Layout; moved: boolean } | null>(null);
   const [guides, setGuides] = useState<{ x?: number; y?: number }>({});
   const canvas = CANVAS[format];
 
-  const ids = [
-    ...template.texts.filter(d => d.kind === 'shape').map(d => d.id), TABLE,
-    ...template.logos.map(d => d.id), ...template.texts.filter(d => d.kind !== 'shape').map(d => d.id),
-  ].filter(id => id === TABLE || (layout.texts[id] ?? layout.logos[id])?.visible);
+  // Same order as the drawing, so a click always picks the layer you can see.
+  const ids = stackOf(template).filter(id => id === TABLE || (layout.texts[id] ?? layout.logos[id])?.visible);
 
   const down = (e: PointerEvent, id: string, mode: Mode) => {
     if (e.button !== 0) return;
@@ -31,7 +31,7 @@ export function SlotOverlay({ template, format, scale, selected, onSelect, onCha
   /** Pulls edges and centres onto the poster's centre and onto other layers' edges. */
   const snap = (start: number, length: number, axis: 'x' | 'y', id: string) => {
     const size = axis === 'x' ? 'w' : 'h';
-    const targets = [canvas[size] / 2, ...ids.filter(i => i !== id).flatMap(i => { const b = layerBox(layout, i); return [b[axis], b[axis] + b[size], b[axis] + b[size] / 2]; })];
+    const targets = [canvas[size] / 2, ...ids.filter(i => i !== id).flatMap(i => { const b = layerBounds(layout, i); return [b[axis], b[axis] + b[size], b[axis] + b[size] / 2]; })];
     let best: { at: number; line: number } | null = null, near = 7;
     for (const line of targets) for (const part of [length / 2, 0, length]) {
       const d = Math.abs(start + part - line);
@@ -49,11 +49,17 @@ export function SlotOverlay({ template, format, scale, selected, onSelect, onCha
     d.moved = true;
     if (d.mode !== 'move' && d.mode !== 'size') return onChange({ ...d.from, table: moveDivider(d.from.table, d.mode, Math.round(dx)) }, start);
     const b = layerBox(d.from, d.id);
-    if (d.mode === 'size') return onChange(placeLayer(d.from, d.id, { ...b, w: b.w + dx, h: b.h + dy }, format), start);
+    const angle = ((d.from.texts[d.id]?.rotate ?? d.from.logos[d.id]?.rotate ?? 0) * Math.PI) / 180;
+    if (d.mode === 'size') {
+      // A turned layer grows along its own sides, and the opposite corner stays where it is.
+      const cos = Math.cos(angle), sin = Math.sin(angle), w = Math.max(24, b.w + dx * cos + dy * sin), h = Math.max(6, b.h - dx * sin + dy * cos), gw = w - b.w, gh = h - b.h;
+      return onChange(placeLayer(d.from, d.id, { ...b, w, h, x: b.x + (gw * cos - gh * sin - gw) / 2, y: b.y + (gw * sin + gh * cos - gh) / 2 }, format), start);
+    }
+    const seen = layerBounds(d.from, d.id);
     // Hold Alt to place freely.
-    const sx = e.altKey ? null : snap(b.x + dx, b.w, 'x', d.id), sy = e.altKey ? null : snap(b.y + dy, b.h, 'y', d.id);
+    const sx = e.altKey ? null : snap(seen.x + dx, seen.w, 'x', d.id), sy = e.altKey ? null : snap(seen.y + dy, seen.h, 'y', d.id);
     setGuides({ x: sx?.line, y: sy?.line });
-    onChange(placeLayer(d.from, d.id, { ...b, x: sx?.at ?? b.x + dx, y: sy?.at ?? b.y + dy }, format), start);
+    onChange(placeLayer(d.from, d.id, { ...b, x: sx ? b.x + sx.at - seen.x : b.x + dx, y: sy ? b.y + sy.at - seen.y : b.y + dy }, format), start);
   };
   const up = () => { drag.current = null; setGuides({}); };
 
@@ -74,17 +80,17 @@ export function SlotOverlay({ template, format, scale, selected, onSelect, onCha
       {ids.map(id => {
         const b = layerBox(layout, id);
         const on = selected === id;
-        const turn = layout.texts[id]?.rotate;
+        const turn = layout.texts[id]?.rotate ?? layout.logos[id]?.rotate, locked = !!template.locked?.includes(id);
         const name = layerName(template, id);
         return (
-          <div key={id} className={on ? 'slot on' : 'slot'} style={{ left: b.x * scale, top: b.y * scale, width: b.w * scale, height: b.h * scale, zIndex: on && layout.texts[id]?.box === 'none' ? 2 : 1, transform: turn ? `rotate(${turn}deg)` : undefined }}>
-            <button type="button" className="slot-hit" aria-label={`${name}. Use arrow keys to move.`} aria-pressed={on} onPointerDown={e => down(e, id, 'move')} onFocus={() => onSelect(id)} onKeyDown={e => key(e, id)} />
+          <div key={id} className={['slot', on && 'on', locked && 'locked'].filter(Boolean).join(' ')} style={{ left: b.x * scale, top: b.y * scale, width: b.w * scale, height: b.h * scale, zIndex: on && layout.texts[id]?.box === 'none' ? 2 : 1, transform: turn ? `rotate(${turn}deg)` : undefined }}>
+            <button type="button" className="slot-hit" aria-label={`${name}. Use arrow keys to move.`} aria-pressed={on} disabled={locked} onPointerDown={e => down(e, id, 'move')} onDoubleClick={onEdit} onFocus={() => onSelect(id)} onKeyDown={e => key(e, id)} />
             {on && <span className="slot-name">{name}</span>}
-            {on && id === TABLE && shownColumns(layout.table).slice(0, -1).map(k => {
+            {on && !locked && id === TABLE && shownColumns(layout.table).slice(0, -1).map(k => {
               const c = layout.table.columns[k];
-              return <div key={k} className="divider" title="Drag to change column width" style={{ left: (c.x + c.w) * scale }} onPointerDown={e => down(e, TABLE, k)} />;
+              return <div key={k} className="divider" title="Drag to change column width" style={{ left: (rowShift(layout.table, 0) + c.x + c.w) * scale }} onPointerDown={e => down(e, TABLE, k)} />;
             })}
-            {on && <div className="handle" title="Drag to resize" onPointerDown={e => down(e, id, 'size')} />}
+            {on && !locked && <div className="handle" title="Drag to resize" onPointerDown={e => down(e, id, 'size')} />}
           </div>
         );
       })}

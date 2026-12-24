@@ -154,10 +154,100 @@ function marigold(W, H) {
   return svg(W, H, `<defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#125c43"/><stop offset="1" stop-color="#08281c"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#m)"/><path d="${stripes}" fill="#fff" opacity=".035"/>${flowers}`);
 }
 
+// 9. Night Market: hanging bulbs over a dark lane, shutters glowing at the edges.
+function nightMarket(W, H) {
+  const r = rng(52); let bulbs = '', shutters = '', wire = '';
+  for (let k = 0; k < 3; k++) {
+    const y0 = H * (0.012 + k * 0.03), sag = H * (0.05 + k * 0.02); wire += `M-20 ${y0}Q${W * (0.35 + k * 0.18)} ${y0 + sag * 2} ${W + 20} ${y0 - 6}`;
+    for (let i = 1; i < 13; i++) { const t = i / 13, x = -20 + (W + 40) * t, y = (1 - t) ** 2 * y0 + 2 * t * (1 - t) * (y0 + sag * 2) + t * t * (y0 - 6); bulbs += `<circle cx="${x.toFixed(0)}" cy="${(y + 14).toFixed(0)}" r="26" fill="#ffb648" opacity=".13"/><circle cx="${x.toFixed(0)}" cy="${(y + 14).toFixed(0)}" r="7" fill="#ffd08a" opacity=".6"/>`; }
+  }
+  for (let y = 0; y < H; y += 26) shutters += `M0 ${y}H${W}`;
+  const signs = Array.from({ length: 9 }, (_, i) => { const w = 30 + r() * 60, h = 120 + r() * 220, x = i % 2 ? W - w * 0.7 : W * 0.16 + r() * 20, y = r() * H; return `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" rx="10" fill="${['#ff3d81', '#27d5cc', '#ffb648'][i % 3]}" opacity=".5"/>`; }).join('');
+  return svg(W, H, `<defs><filter id="b" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="58"/></filter><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1140"/><stop offset="1" stop-color="#0d0718"/></linearGradient><linearGradient id="l" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#ff3d81" stop-opacity=".55"/><stop offset="1" stop-color="#ff3d81" stop-opacity="0"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#n)"/><g filter="url(#b)">${signs}</g><path d="${shutters}" stroke="#000" stroke-width="5" opacity=".2"/><rect width="${W * 0.2}" height="${H}" fill="url(#l)"/><path d="${wire}" fill="none" stroke="#120818" stroke-width="4"/>${bulbs}`);
+}
+
+// 10. Sortie: a printed sun with halftone, plain on the right for the list.
+function sortie(W, H) {
+  let dots = '', rays = ''; const cx = W * 0.23, cy = H * 0.47;
+  for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2, b = a + Math.PI / 52, p = t => `${(cx + Math.cos(t) * 2400).toFixed(0)} ${(cy + Math.sin(t) * 2400).toFixed(0)}`; rays += `M${cx} ${cy}L${p(a)}L${p(b)}Z`; }
+  for (let y = 0; y < H + 20; y += 22) for (let x = (y / 22 % 2) * 11; x < W; x += 22) { const k = Math.max(0, y / H - 0.42) * 1.5; if (k > 0.04) dots += `<circle cx="${x}" cy="${y}" r="${Math.min(12, k * 13).toFixed(1)}"/>`; }
+  return svg(W, H, `<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7a823"/><stop offset="1" stop-color="#ec5a24"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#s)"/><path d="${rays}" fill="#fff3c9" opacity=".2"/><g fill="#a82a16" opacity=".5">${dots}</g>`);
+}
+
+// 11. Final Call: an airline route map.
+function finalCall(W, H) {
+  const r = rng(17), stops = Array.from({ length: 15 }, () => [r() * W, r() * H]); let arcs = '', grid = '';
+  for (let i = 0; i < 90; i++) { const x = (i % 9) * 140 - 20, y = Math.floor(i / 9) * 200; grid += `<path d="M${x} ${y}h10M${x + 5} ${y - 5}v10"/>`; }
+  stops.forEach(([x, y], i) => { const [u, v] = stops[(i * 4 + 3) % 15]; const mx = (x + u) / 2 + (v - y) * 0.25, my = (y + v) / 2 - (u - x) * 0.25; arcs += `<path d="M${x.toFixed(0)} ${y.toFixed(0)}Q${mx.toFixed(0)} ${my.toFixed(0)} ${u.toFixed(0)} ${v.toFixed(0)}"/>`; });
+  const plane = (x, y, a, k) => `<path transform="translate(${x} ${y}) rotate(${a}) scale(${k})" d="M0 -60C8 -60 11 -44 11 -28L70 14V28L11 10V44L28 58V68L0 60L-28 68V58L-11 44V10L-70 28V14L-11 -28C-11 -44 -8 -60 0 -60Z" fill="#ffd166"/>`;
+  return svg(W, H, `<defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f6b74"/><stop offset="1" stop-color="#0a3c4c"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#t)"/><g stroke="#fff" stroke-width="2" opacity=".16">${grid}</g><g fill="none" stroke="#ffd166" stroke-width="3" stroke-dasharray="4 14" stroke-linecap="round" opacity=".7">${arcs}</g>${stops.map(([x, y]) => `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="9" fill="#0a3c4c" stroke="#ffd166" stroke-width="4"/>`).join('')}${plane(W * 0.9, H * 0.025 + 16, 62, H > 1500 ? 0.7 : 0.3)}`);
+}
+
+// 12. Late Edition: pink sports-paper stock with fibres and a fold.
+function lateEdition(W, H) {
+  const r = rng(88); let fibres = '';
+  for (let i = 0; i < 900; i++) { const x = r() * W, y = r() * H, a = r() * 6.28, l = 6 + r() * 20; fibres += `M${x.toFixed(0)} ${y.toFixed(0)}l${(Math.cos(a) * l).toFixed(0)} ${(Math.sin(a) * l).toFixed(0)}`; }
+  return svg(W, H, `<defs><linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc9bf"/><stop offset="1" stop-color="#f7b3a8"/></linearGradient><linearGradient id="o" x1="0" y1="0" x2="0" y2="1"><stop offset=".485" stop-color="#7a2d22" stop-opacity="0"/><stop offset=".5" stop-color="#7a2d22" stop-opacity=".16"/><stop offset=".502" stop-color="#fff" stop-opacity=".3"/><stop offset=".52" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#p)"/><path d="${fibres}" stroke="#a9554a" stroke-width="1.3" opacity=".22"/><rect width="${W}" height="${H}" fill="url(#o)"/>`);
+}
+
+// 13. Coin-op: a pixel skyline with stars.
+function coinOp(W, H) {
+  const r = rng(29), s = 18; let stars = '', city = '', windows = '';
+  for (let i = 0; i < 90; i++) stars += `<rect x="${Math.floor(r() * W / s) * s}" y="${Math.floor(r() * H / s) * s}" width="${i % 5 ? 6 : 12}" height="${i % 5 ? 6 : 12}"/>`;
+  for (let x = 0; x < W;) { const w = (3 + Math.floor(r() * 5)) * s, h = (5 + Math.floor(r() * 16)) * s; city += `<rect x="${x}" y="${H - h}" width="${w}" height="${h}"/>`; for (let yy = H - h + s; yy < H; yy += s * 2) for (let xx = x + s; xx < x + w - s / 2; xx += s * 2) if (r() > 0.45) windows += `<rect x="${xx}" y="${yy}" width="9" height="9"/>`; x += w; }
+  let bands = ''; ['#141a4a', '#1b2160', '#282a78', '#40318c', '#653a99', '#91459b'].forEach((c, i) => { const y = Math.floor((H * (i ? 0.3 + i * 0.12 : 0)) / s) * s; bands += `<rect y="${y}" width="${W}" height="${H - y}" fill="${c}"/>`; });
+  return svg(W, H, `${bands}<g fill="#cfd6ff" opacity=".75">${stars}</g><g fill="#10143a">${city}</g><g fill="#ffd23f" opacity=".32">${windows}</g>`);
+}
+
+// 14. Downpour: monsoon rain and rings on standing water.
+function downpour(W, H) {
+  const r = rng(3); let rain = '', far = '', rings = '';
+  for (let i = 0; i < 420; i++) { const x = r() * (W + 400), y = r() * H, l = 40 + r() * 130; const d = `M${x.toFixed(0)} ${y.toFixed(0)}l${(-l * 0.26).toFixed(0)} ${l.toFixed(0)}`; if (i % 4) far += d; else rain += d; }
+  for (let i = 0; i < 26; i++) { const x = r() * W, y = H * (0.76 + r() * 0.24), k = 20 + r() * 90; rings += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${k.toFixed(0)}" ry="${(k * 0.24).toFixed(0)}"/><ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(k * 0.55).toFixed(0)}" ry="${(k * 0.13).toFixed(0)}"/>`; }
+  return svg(W, H, `<defs><linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b5a63"/><stop offset=".74" stop-color="#0b2f3b"/><stop offset=".745" stop-color="#14505a"/><stop offset="1" stop-color="#071f29"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#r)"/><path d="${far}" stroke="#9fe0dd" stroke-width="2" opacity=".22"/><path d="${rain}" stroke="#d8fbf7" stroke-width="4" stroke-linecap="round" opacity=".32"/><g fill="none" stroke="#9fe0dd" stroke-width="3" opacity=".3">${rings}</g>`);
+}
+
+// 15. Slipstream: pale air with fast coloured streaks at the angle of the rows.
+function slipstream(W, H) {
+  const r = rng(71); let s = '';
+  for (let i = 0; i < 34; i++) { const x = r() * W * 1.7 - W * 0.1, y = r() * H, l = H * (0.08 + r() * 0.34), t = 6 + r() ** 2 * 74; s += `<path d="M${x.toFixed(0)} ${y.toFixed(0)}l${(-l * 0.42).toFixed(0)} ${l.toFixed(0)}h${t.toFixed(0)}l${(l * 0.42).toFixed(0)} ${(-l).toFixed(0)}Z" fill="${['#1746d1', '#8fb4ff', '#ff6a2b', '#ffffff', '#bcd1ff'][i % 5]}" opacity="${i % 5 === 0 || i % 5 === 2 ? 0.8 : 0.9}"/>`; }
+  return svg(W, H, `<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaf1ff"/><stop offset="1" stop-color="#c9dafd"/></linearGradient><linearGradient id="q" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf1ff"/><stop offset=".22" stop-color="#eaf1ff" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#a)"/>${s}<rect width="${W}" height="${H}" fill="url(#q)"/>`);
+}
+
+// 16. Strike: an old matchbox label. Red ink, rays, a scalloped frame, crossed matches and a striking strip.
+function strike(W, H) {
+  const r = rng(29), foot = band(H), top = H === 1920 ? 60 : 0, B = H - foot, cx = W / 2, cy = B * 0.42;
+  let rays = '', scallops = '', wear = '', grit = '';
+  for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2, d = Math.PI / 72; rays += `M${cx} ${cy.toFixed(0)}L${(cx + Math.cos(a - d) * 1900).toFixed(0)} ${(cy + Math.sin(a - d) * 1900).toFixed(0)}L${(cx + Math.cos(a + d) * 1900).toFixed(0)} ${(cy + Math.sin(a + d) * 1900).toFixed(0)}Z`; }
+  for (let x = 0; x <= W; x += 36) scallops += `<circle cx="${x}" cy="${B - 8}" r="18"/><circle cx="${x}" cy="${top - 4}" r="18"/>`;
+  for (let y = top; y <= B; y += 36) scallops += `<circle cx="-4" cy="${y}" r="18"/><circle cx="${W + 4}" cy="${y}" r="18"/>`;
+  for (let i = 0; i < 420; i++) wear += `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * B).toFixed(0)}" r="${(0.6 + r() ** 3 * 4.4).toFixed(1)}"/>`;
+  for (let i = 0; i < 1500; i++) grit += `M${(r() * W).toFixed(0)} ${(B + 14 + r() * foot).toFixed(0)}h${(1 + r() * 4).toFixed(1)}`;
+  const match = (x, y, a, k) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><rect x="-7" y="0" width="14" height="330" fill="#f3d9a0"/><rect x="2" y="0" width="5" height="330" fill="#c79a55"/><path d="M0 -96C30 -58 34 -30 20 -6C12 8 -12 8 -20 -6C-34 -30 -16 -44 0 -96Z" fill="#ffd62e"/><path d="M0 -58C14 -36 16 -20 9 -6H-9C-16 -20 -8 -32 0 -58Z" fill="#fff3d6"/><ellipse cx="0" cy="8" rx="13" ry="20" fill="#0b3b3a"/></g>`;
+  const k = H === 1920 ? 0.66 : 0.6, my = H === 1920 ? 278 : H === 1350 ? 112 : 76;
+  return svg(W, H, `<rect width="${W}" height="${H}" fill="#c92617"/><path d="${rays}" fill="#dd4326" opacity=".75"/>${match(150, my + 60, -62, k)}${match(W - 150, my + 60, 62, k)}<g fill="#0b3b3a">${scallops}</g><g fill="none" stroke="#ffd62e" stroke-width="4"><rect x="24" y="${top + 24}" width="${W - 48}" height="${B - top - 52}" rx="4"/></g><g fill="#f0b9a0" opacity=".28">${wear}</g>${top ? `<rect width="${W}" height="${top}" fill="#0b3b3a"/>` : ''}<rect y="${B}" width="${W}" height="${foot}" fill="#3a2019"/><path d="${grit}" stroke="#7d4a38" stroke-width="3" opacity=".6"/>`);
+}
+
+// An original pilot, drawn as a cut-out picture layer. Transparent background.
+const pilot = svg(900, 1600, `
+  <defs><linearGradient id="v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c2b57"/><stop offset=".55" stop-color="#2f6fb5"/><stop offset="1" stop-color="#ffd98a"/></linearGradient><linearGradient id="j" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#31402f"/><stop offset=".5" stop-color="#5f7348"/><stop offset="1" stop-color="#28351f"/></linearGradient><linearGradient id="k" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dbe2"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#8f97ab"/></linearGradient></defs>
+  <path d="M60 1600C50 1180 90 930 250 850L330 800H570L650 850C810 930 850 1180 840 1600Z" fill="url(#j)"/>
+  <path d="M60 1600C50 1180 90 930 250 850L300 820L270 1600Z" fill="#1f2a1c" opacity=".55"/><path d="M840 1600C850 1180 810 930 650 850L600 820L650 1600Z" fill="#1a2316" opacity=".5"/>
+  <path d="M290 790H610L650 900L450 1010L250 900Z" fill="#2a2320"/><path d="M330 800H570L590 870L450 940L310 870Z" fill="#e8b34a"/>
+  <path d="M250 860L340 830L420 1600H300ZM650 860L560 830L480 1600H600Z" fill="#2a2320"/><path d="M262 1120H638V1185H262ZM280 1370H620V1430H280Z" fill="#3b312c"/><rect x="396" y="1100" width="108" height="106" rx="16" fill="#d9a13a"/><rect x="420" y="1124" width="60" height="58" rx="8" fill="#3b312c"/>
+  <path d="M130 1040l120 -34v96l-120 34Z" fill="#c8402a"/><path d="M150 1060l80 -22v20l-80 22ZM150 1096l80 -22v20l-80 22Z" fill="#ffe2a8"/>
+  <path d="M450 130C640 130 740 270 740 450C740 560 715 660 660 740C600 815 300 815 240 740C185 660 160 560 160 450C160 270 260 130 450 130Z" fill="url(#k)"/>
+  <path d="M450 130C478 130 500 133 522 139L500 330H400L378 139C400 133 422 130 450 130Z" fill="#c8402a"/>
+  <path d="M206 420C206 340 300 300 450 300C600 300 694 340 694 420C694 540 640 590 450 590C260 590 206 540 206 420Z" fill="#1a1f33"/><path d="M228 422C228 356 312 322 450 322C588 322 672 356 672 422C672 526 622 568 450 568C278 568 228 526 228 422Z" fill="url(#v)"/>
+  <path d="M262 410C270 366 330 346 400 342L330 552C284 540 258 480 262 410Z" fill="#fff" opacity=".34"/><path d="M430 340L470 340L400 566L364 562Z" fill="#fff" opacity=".2"/>
+  <path d="M340 600H560L600 700L540 800H360L300 700Z" fill="#30364a"/><path d="M372 626H528L552 700L516 770H384L348 700Z" fill="#454d66"/><circle cx="450" cy="700" r="44" fill="#1e2333"/><circle cx="450" cy="700" r="25" fill="#e8b34a"/><path d="M476 742C500 860 570 860 604 960L560 980C530 900 450 880 436 744Z" fill="#22283a"/>
+  <circle cx="176" cy="520" r="54" fill="#3a4157"/><circle cx="176" cy="520" r="26" fill="#c8402a"/><circle cx="724" cy="520" r="54" fill="#2a3044"/><circle cx="724" cy="520" r="26" fill="#a33320"/>`);
+
 const rowBlade = svg(1960, 128, `<path d="M44 0H1960L1916 128H0Z" fill="#fff"/><path d="M1716 0H1744L1700 128H1672Z" fill="#fff" opacity="0"/>`);
 
 const jobs = [];
-for (const [name, draw] of Object.entries({ 'drop-zone': dropZone, redline, glacier, voltage, skyway, summit, inkstorm, marigold })) {
+for (const [name, draw] of Object.entries({ 'drop-zone': dropZone, redline, glacier, voltage, skyway, summit, inkstorm, marigold, 'night-market': nightMarket, sortie, 'final-call': finalCall, 'late-edition': lateEdition, 'coin-op': coinOp, downpour, slipstream, strike })) {
   for (const [format, W, H] of [['story', 1080, 1920], ['portrait', 1080, 1350], ['square', 1080, 1080]]) {
     const img = Buffer.from(draw(W, H));
     jobs.push(sharp(img).webp({ quality: 88 }).toFile(`public/art/${name}-${format}.webp`));
@@ -165,5 +255,6 @@ for (const [name, draw] of Object.entries({ 'drop-zone': dropZone, redline, glac
   }
 }
 jobs.push(sharp(Buffer.from(rowBlade)).png().toFile('samples/practice-row-bar.png'), sharp(Buffer.from(rowBlade)).png().toFile('public/art/row-blade.png'));
+jobs.push(sharp(Buffer.from(pilot)).webp({ quality: 90 }).toFile('public/art/pilot.webp'), sharp(Buffer.from(pilot)).png({ compressionLevel: 9 }).toFile('samples/practice-picture.png'));
 await Promise.all(jobs);
 console.log(`Wrote ${jobs.length} images`);

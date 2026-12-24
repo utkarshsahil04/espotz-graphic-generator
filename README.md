@@ -12,6 +12,15 @@ pnpm test
 pnpm art        # redraws the sample artwork
 ```
 
+## Put it online
+
+The build is a folder of plain files, so any static host works. There is no server and there are no keys to set.
+
+- **Vercel**: import the repo and click Deploy. Settings come from `vercel.json`.
+- **Netlify**: import the repo (settings come from `netlify.toml`), or run `pnpm build` and drop the `dist` folder on https://app.netlify.com/drop.
+
+Anyone with the link can open it and play every role. Each visitor's designs stay in their own browser. The headers allow only the site's own scripts and ask search engines not to list it.
+
 ## Try the whole journey
 
 1. **Designer**: New design. Pick one of 17 starting layouts and follow the four steps on the left: add your background (use the files in `samples/`), pick a style, try very long names, then name it and send it for review.

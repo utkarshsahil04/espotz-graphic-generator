@@ -1,0 +1,7 @@
+# Headers are in public/_headers, so they also apply when the dist folder is uploaded by hand.
+[build]
+  command = "pnpm build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"

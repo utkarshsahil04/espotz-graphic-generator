@@ -22,6 +22,8 @@ export function SlotOverlay({ template, format, scale, selected, onSelect, onCha
 
   const down = (e: PointerEvent, id: string, mode: Mode) => {
     if (e.button !== 0) return;
+    // On a phone a swipe must still scroll the page, so a layer moves only once a tap has selected it.
+    if (e.pointerType === 'touch' && id !== selected) return;
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
     onSelect(id);
@@ -84,7 +86,7 @@ export function SlotOverlay({ template, format, scale, selected, onSelect, onCha
         const name = layerName(template, id);
         return (
           <div key={id} className={['slot', on && 'on', locked && 'locked'].filter(Boolean).join(' ')} style={{ left: b.x * scale, top: b.y * scale, width: b.w * scale, height: b.h * scale, zIndex: on && layout.texts[id]?.box === 'none' ? 2 : 1, transform: turn ? `rotate(${turn}deg)` : undefined }}>
-            <button type="button" className="slot-hit" aria-label={`${name}. Use arrow keys to move.`} aria-pressed={on} disabled={locked} onPointerDown={e => down(e, id, 'move')} onDoubleClick={onEdit} onFocus={() => onSelect(id)} onKeyDown={e => key(e, id)} />
+            <button type="button" className="slot-hit" aria-label={`${name}. Use arrow keys to move.`} aria-pressed={on} disabled={locked} onPointerDown={e => down(e, id, 'move')} onClick={() => onSelect(id)} onDoubleClick={onEdit} onFocus={() => onSelect(id)} onKeyDown={e => key(e, id)} />
             {on && <span className="slot-name">{name}</span>}
             {on && !locked && id === TABLE && shownColumns(layout.table).slice(0, -1).map(k => {
               const c = layout.table.columns[k];

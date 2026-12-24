@@ -111,7 +111,7 @@ input[type=color] { width: 36px; height: 30px; padding: 2px; border: 1px solid v
 .checks button { width: 100%; text-align: left; border: 0; background: none; padding: 6px 0; opacity: 1; }
 .checks .error b { color: var(--bad); } .checks .warning b, .review .checks .warning { color: var(--warn); }
 
-.overlay { position: absolute; inset: 0; touch-action: none; }
+.overlay { position: absolute; inset: 0; } .slot.on:not(.locked), .slot.on:not(.locked) * { touch-action: none; }
 .slot { position: absolute; }
 .slot-hit { position: absolute; inset: 0; border: 1px dashed transparent; background: none; padding: 0; cursor: move; border-radius: 0; }
 .overlay:hover .slot-hit { border-color: rgba(255,255,255,.5); }

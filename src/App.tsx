@@ -19,7 +19,7 @@ export function App() {
         <Choice label="View as" value={role} options={ROLES} onChange={go} />
         <span className="spacer" />
         {role === 'organizer' && <span className="balance">{ec(state.organizerEc)}</span>}
-        <span className="proto">Prototype with play EC <button type="button" onClick={() => { if (window.confirm('Reset the prototype? Your designs and purchases here will be deleted.')) reset(); }}>Reset</button></span>
+        <span className="proto">Prototype with play EC. Work is saved only in this browser. <button type="button" onClick={() => { if (window.confirm('Reset the prototype? Your designs and purchases here will be deleted.')) reset(); }}>Reset</button></span>
       </header>
       {role === 'designer' ? <Designs /> : role === 'reviewer' ? <Review /> : <Market />}
     </>

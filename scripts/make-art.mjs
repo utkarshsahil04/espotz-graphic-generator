@@ -1,5 +1,5 @@
 // Draws the original sample artwork (no names, no scores, no game characters).
-// Run: npm run art
+// Run: npm run art. Name some designs to redraw only those: npm run art -- maidan dangal
 import sharp from 'sharp';
 
 const rng = seed => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -244,17 +244,96 @@ const pilot = svg(900, 1600, `
   <path d="M340 600H560L600 700L540 800H360L300 700Z" fill="#30364a"/><path d="M372 626H528L552 700L516 770H384L348 700Z" fill="#454d66"/><circle cx="450" cy="700" r="44" fill="#1e2333"/><circle cx="450" cy="700" r="25" fill="#e8b34a"/><path d="M476 742C500 860 570 860 604 960L560 980C530 900 450 880 436 744Z" fill="#22283a"/>
   <circle cx="176" cy="520" r="54" fill="#3a4157"/><circle cx="176" cy="520" r="26" fill="#c8402a"/><circle cx="724" cy="520" r="54" fill="#2a3044"/><circle cx="724" cy="520" r="26" fill="#a33320"/>`);
 
+// 17. Maidan: evening at a cricket ground, with floodlights, a tree line and mown stripes.
+function maidan(W, H) {
+  const r = rng(52), horizon = H * 0.72; let trees = '', stripes = '', tufts = '';
+  for (let x = -20; x < W + 40; x += 34) trees += `<circle cx="${x}" cy="${(horizon - r() * 34).toFixed(0)}" r="${(30 + r() * 34).toFixed(0)}"/>`;
+  for (let i = 0; i < 14; i++) stripes += `<path d="M${W / 2 + (i - 7) * 46} ${horizon}L${W / 2 + (i - 7) * 230} ${H}H${W / 2 + (i - 6.5) * 230}L${W / 2 + (i - 6.5) * 46} ${horizon}Z"/>`;
+  for (let i = 0; i < 500; i++) tufts += `M${(r() * W).toFixed(0)} ${(horizon + r() * (H - horizon)).toFixed(0)}l3 -9l3 9`;
+  const tower = x => { let lamps = ''; for (let i = 0; i < 12; i++) lamps += `<circle cx="${x - 24 + (i % 4) * 16}" cy="${22 + Math.floor(i / 4) * 16}" r="6"/>`; return `<circle cx="${x}" cy="40" r="170" fill="url(#g)"/><path d="M${x - 5} 70L${x - 16} ${horizon}M${x + 5} 70L${x + 16} ${horizon}" stroke="#0b1f22" stroke-width="7"/><rect x="${x - 36}" y="10" width="72" height="58" rx="6" fill="#0b1f22"/><g fill="#fff6cf">${lamps}</g>`; };
+  return svg(W, H, `<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12314a"/><stop offset=".55" stop-color="#2c5364"/><stop offset=".72" stop-color="#c9784a"/></linearGradient><radialGradient id="g"><stop offset="0" stop-color="#fff2b0" stop-opacity=".55"/><stop offset="1" stop-color="#fff2b0" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#s)"/>${tower(14)}${tower(W - 14)}<g fill="#0d2a24">${trees}<rect y="${horizon}" width="${W}" height="60"/></g><rect y="${horizon + 24}" width="${W}" height="${H - horizon - 24}" fill="#1c5a32"/><g fill="#24683a">${stripes}</g><path d="${tufts}" fill="none" stroke="#0f3f24" stroke-width="2" opacity=".6"/><rect y="${H - band(H)}" width="${W}" height="${band(H)}" fill="#0f3a24" opacity=".85"/>`);
+}
+
+// 18. Dangal: a fight bill, with a burst behind the two sides, bunting and marigold strings.
+function dangal(W, H) {
+  const r = rng(61), cy = H * (H === 1920 ? 0.34 : 0.34); let rays = '', flags = '', garland = '', dots = '';
+  for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2, d = Math.PI / 56; rays += `M${W / 2} ${cy}L${(W / 2 + Math.cos(a - d) * 2000).toFixed(0)} ${(cy + Math.sin(a - d) * 2000).toFixed(0)}L${(W / 2 + Math.cos(a + d) * 2000).toFixed(0)} ${(cy + Math.sin(a + d) * 2000).toFixed(0)}Z`; }
+  for (let i = 0; i < 27; i++) { const x = i * 41; flags += `<path d="M${x} 0h34l-17 ${i % 2 ? 26 : 20}Z" fill="${['#ffd23c', '#0e6b5c', '#f07a1f'][i % 3]}"/>`; }
+  for (const x of [14, W - 14]) for (let y = 20; y < H * 0.62; y += 30) garland += `<circle cx="${(x + Math.sin(y / 60) * 6).toFixed(0)}" cy="${y}" r="17" fill="${(y / 30) % 2 < 1 ? '#f59312' : '#ffc21a'}"/><circle cx="${(x + Math.sin(y / 60) * 6).toFixed(0)}" cy="${y}" r="7" fill="#c9620d"/>`;
+  for (let i = 0; i < 1600; i++) dots += `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * H).toFixed(0)}" r="${(0.8 + r() * 1.6).toFixed(1)}"/>`;
+  return svg(W, H, `<defs><radialGradient id="m" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#b3231a"/><stop offset="1" stop-color="#4a0b10"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#m)"/><path d="${rays}" fill="#ffd23c" opacity=".09"/><g fill="#f6e4bd" opacity=".14">${dots}</g><path d="M0 ${H}V${H - band(H) - 40}Q${W / 2} ${H - band(H) + 10} ${W} ${H - band(H) - 40}V${H}Z" fill="#2a0a0a"/>${flags}${garland}`);
+}
+
+// 19. First Show: a hand-painted hoarding sky with a low city, brush strokes and bulbs round the edge.
+function firstShow(W, H) {
+  const r = rng(47), base = H * 0.56; let strokes = '', city = '', bulbs = '';
+  for (let i = 0; i < 70; i++) { const x = r() * W, y = r() * base, l = 80 + r() * 260; strokes += `<path d="M${x.toFixed(0)} ${y.toFixed(0)}q${(l / 2).toFixed(0)} ${(-20 - r() * 30).toFixed(0)} ${l.toFixed(0)} ${(-r() * 20).toFixed(0)}" stroke="${['#ffd47a', '#ff7a59', '#8c1d5c'][i % 3]}" stroke-width="${(10 + r() * 26).toFixed(0)}"/>`; }
+  for (let x = 0; x < W;) { const w = 50 + r() * 90, h = 70 + r() * 220 * (Math.abs(x - W / 2) / (W / 2) + 0.2); city += `<rect x="${x.toFixed(0)}" y="${(base - h).toFixed(0)}" width="${w.toFixed(0)}" height="${(h + 200).toFixed(0)}"/>`; x += w; }
+  for (let x = 16; x < W; x += 44) bulbs += `<circle cx="${x}" cy="16" r="8"/>`;
+  for (let y = 60; y < base; y += 44) bulbs += `<circle cx="16" cy="${y}" r="8"/><circle cx="${W - 16}" cy="${y}" r="8"/>`;
+  return svg(W, H, `<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b0f4f"/><stop offset=".3" stop-color="#c2285a"/><stop offset=".5" stop-color="#f58a3c"/><stop offset=".62" stop-color="#ffcf6b"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#s)"/><g fill="none" stroke-linecap="round" opacity=".3">${strokes}</g><circle cx="${W / 2}" cy="${base * 0.6}" r="${W * 0.36}" fill="#ffe6a8" opacity=".55"/><g fill="#3a0c34">${city}</g><rect y="${base + 160}" width="${W}" height="${H - base - 160}" fill="#2a0620"/><g fill="#fff3c4">${bulbs}</g>`);
+}
+
+// 20. Instant: a night at the arena, the kind of photo someone would really upload.
+function instant(W, H) {
+  const r = rng(90), mid = H === 1920 ? 420 : H === 1350 ? 230 : 110; let bokeh = '', crowd = '', confetti = '', beams = '';
+  for (let i = 0; i < 90; i++) bokeh += `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * mid * 1.5).toFixed(0)}" r="${(6 + r() ** 2 * 44).toFixed(0)}" fill="${['#ffd27a', '#6fd6ff', '#ff6fa8', '#ffffff'][i % 4]}" opacity="${(0.08 + r() * 0.3).toFixed(2)}"/>`;
+  for (const [x, a] of [[60, 26], [330, 8], [750, -8], [1020, -26]]) beams += `<path d="M${x} -20L${x + a * 14 - 90} ${mid * 2}H${x + a * 14 + 90}Z" fill="url(#b)"/>`;
+  for (let row = 0; row < 3; row++) for (let x = -20; x < W + 30; x += 46) { const y = mid + 40 + row * 44 + r() * 26; crowd += `<circle cx="${(x + r() * 20).toFixed(0)}" cy="${y.toFixed(0)}" r="${20 + row * 4}" fill="${['#1b2146', '#131733', '#0b0e22'][row]}"/><rect x="${(x - 22).toFixed(0)}" y="${(y + 18).toFixed(0)}" width="64" height="${H}" fill="${['#1b2146', '#131733', '#0b0e22'][row]}"/>`; }
+  for (let i = 0; i < 160; i++) confetti += `<rect x="${(r() * W).toFixed(0)}" y="${(r() * mid * 1.6).toFixed(0)}" width="7" height="16" transform-origin="center" fill="${['#ffd23f', '#ff5d8f', '#4cd7c8', '#ffffff'][i % 4]}" opacity=".85" style="transform-box:fill-box" transform="rotate(${(r() * 180).toFixed(0)})"/>`;
+  return svg(W, H, `<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a4a"/><stop offset=".4" stop-color="#3b2a6e"/><stop offset="1" stop-color="#0b0e22"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#s)"/>${beams}${bokeh}${crowd}${confetti}`);
+}
+
+// 21. Last Stop: map paper with faint lines of a made-up metro running round the edges.
+function lastStop(W, H) {
+  let grid = '', stops = '';
+  for (let x = 60; x < W; x += 120) grid += `M${x} 0V${H}`;
+  for (let y = 60; y < H; y += 120) grid += `M0 ${y}H${W}`;
+  const lines = [['#e5252f', `M-20 ${H * 0.2}H16L22 ${H * 0.2 + 60}V${H * 0.55}`], ['#0b4f9c', `M${W + 20} ${H * 0.12}H${W - 16}V${H * 0.7}L${W - 160} ${H - 20}H${W * 0.45}`], ['#12935a', `M22 ${H * 0.62}V${H * 0.86}L90 ${H - 14}H${W * 0.4}`], ['#f29b1d', `M${W * 0.6} -20L${W * 0.6 + 34} 12H${W - 90}L${W - 16} 86`]];
+  for (const [x, y, c] of [[22, H * 0.34, '#e5252f'], [W - 16, H * 0.3, '#0b4f9c'], [W - 16, H * 0.56, '#0b4f9c'], [22, H * 0.74, '#12935a'], [W * 0.62, H - 20, '#0b4f9c']]) stops += `<circle cx="${x}" cy="${y.toFixed(0)}" r="13" fill="#fff" stroke="${c}" stroke-width="7"/>`;
+  return svg(W, H, `<rect width="${W}" height="${H}" fill="#f1ede2"/><path d="${grid}" stroke="#8b93a5" stroke-width="1" opacity=".18"/><path d="M-20 ${H * 0.9}C${W * 0.3} ${H * 0.84} ${W * 0.6} ${H * 0.98} ${W + 20} ${H * 0.9}" fill="none" stroke="#9fd0e8" stroke-width="44" opacity=".55"/>${lines.map(([c, d]) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="14" stroke-linejoin="round" opacity=".85"/>`).join('')}${stops}`);
+}
+
+// 22. Chai Bill: a tea stall table, with plank grain, wet rings and a glass of chai seen from above.
+function chaiBill(W, H) {
+  const r = rng(12); let planks = '', grain = '', rings = '', crumbs = '';
+  for (let x = 0, i = 0; x < W; x += 216, i++) planks += `<rect x="${x}" width="214" height="${H}" fill="${['#8a5230', '#7c4829', '#935a36', '#80492a', '#8d5432'][i % 5]}"/>`;
+  for (let i = 0; i < 240; i++) { const x = r() * W, y = r() * H; grain += `M${x.toFixed(0)} ${y.toFixed(0)}q${(r() * 14 - 7).toFixed(0)} ${(40 + r() * 80).toFixed(0)} ${(r() * 8 - 4).toFixed(0)} ${(90 + r() * 180).toFixed(0)}`; }
+  for (let i = 0; i < 7; i++) rings += `<circle cx="${(W * 0.76 + r() * W * 0.24).toFixed(0)}" cy="${(H * 0.45 + r() * H * 0.45).toFixed(0)}" r="${(46 + r() * 34).toFixed(0)}"/>`;
+  for (let i = 0; i < 60; i++) crumbs += `<circle cx="${(W * 0.76 + r() * W * 0.24).toFixed(0)}" cy="${(r() * H).toFixed(0)}" r="${(1 + r() * 4).toFixed(1)}"/>`;
+  const gx = W - 130, gy = H * 0.64;
+  const cup = `<circle cx="${gx + 16}" cy="${gy + 20}" r="112" fill="#000" opacity=".28"/><circle cx="${gx}" cy="${gy}" r="112" fill="#e8ded0"/><circle cx="${gx}" cy="${gy}" r="96" fill="#f7f1e6"/><circle cx="${gx}" cy="${gy}" r="72" fill="#d9cdb8"/><circle cx="${gx}" cy="${gy}" r="62" fill="#b9773f"/><path d="M${gx - 34} ${gy - 18}q30 -30 66 -10" stroke="#e7b98a" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  return svg(W, H, `<defs><radialGradient id="v" cx=".5" cy=".4" r=".8"><stop offset=".5" stop-color="#2a1308" stop-opacity="0"/><stop offset="1" stop-color="#2a1308" stop-opacity=".55"/></radialGradient></defs>${planks}<path d="${grain}" fill="none" stroke="#4d2611" stroke-width="2.5" opacity=".45"/><g fill="none" stroke="#3b1c0b" stroke-width="6" opacity=".25">${rings}</g><g fill="#f3dcae" opacity=".55">${crumbs}</g><rect width="${W}" height="${H}" fill="url(#v)"/>${cup}`);
+}
+
+// A second original cut-out: a player in a hoodie and headset lifting a cup. Transparent background.
+const champion = svg(900, 1600, `
+  <defs><linearGradient id="h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e5a63"/><stop offset=".5" stop-color="#1794a0"/><stop offset="1" stop-color="#0c4a52"/></linearGradient><linearGradient id="c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9791a"/><stop offset=".4" stop-color="#ffe08a"/><stop offset="1" stop-color="#c98a1f"/></linearGradient></defs>
+  <path d="M150 1600C140 1220 150 1010 250 900L360 850H540L650 900C750 1010 760 1220 750 1600Z" fill="url(#h)"/>
+  <path d="M250 900C170 860 110 720 150 470L250 450C240 640 280 760 360 850ZM650 900C730 860 790 720 750 470L650 450C660 640 620 760 540 850Z" fill="url(#h)"/>
+  <path d="M340 870Q450 990 560 870L540 850H360Z" fill="#083a40"/><path d="M420 960V1140M480 960V1140" stroke="#f6e7c4" stroke-width="12" stroke-linecap="round"/><path d="M300 1330H600L640 1480H260Z" fill="#0a454d"/>
+  <path d="M390 760H510V880Q450 920 390 880Z" fill="#a8683f"/><ellipse cx="450" cy="660" rx="120" ry="145" fill="#c1804f"/>
+  <path d="M322 660C300 520 370 470 470 480C560 488 610 560 578 668C560 610 540 585 520 570C460 610 380 610 340 590Z" fill="#1c120e"/>
+  <path d="M384 668h42M474 668h42" stroke="#1c120e" stroke-width="12" stroke-linecap="round"/><path d="M404 736Q450 772 496 736" stroke="#6d2f1c" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M318 660C300 420 600 420 582 660" stroke="#20222c" stroke-width="30" fill="none"/><rect x="286" y="620" width="62" height="110" rx="26" fill="#e2483d"/><rect x="552" y="620" width="62" height="110" rx="26" fill="#e2483d"/><path d="M318 720Q330 800 408 786" stroke="#20222c" stroke-width="12" fill="none"/><circle cx="414" cy="786" r="14" fill="#20222c"/>
+  <circle cx="200" cy="440" r="60" fill="#c1804f"/><circle cx="700" cy="440" r="60" fill="#c1804f"/>
+  <path d="M230 120H670C660 300 580 400 480 420V470H540L570 520H330L360 470H420V420C320 400 240 300 230 120Z" fill="url(#c)"/><path d="M238 150H150C150 260 210 320 300 330M662 150H750C750 260 690 320 600 330" stroke="url(#c)" stroke-width="30" fill="none"/><path d="M290 150C300 250 340 320 390 350" stroke="#fff3c4" stroke-width="18" fill="none" stroke-linecap="round" opacity=".8"/>`);
+
 const rowBlade = svg(1960, 128, `<path d="M44 0H1960L1916 128H0Z" fill="#fff"/><path d="M1716 0H1744L1700 128H1672Z" fill="#fff" opacity="0"/>`);
 
+// Naming designs leaves every other file exactly as it was.
+const only = process.argv.slice(2), wanted = name => !only.length || only.includes(name);
 const jobs = [];
-for (const [name, draw] of Object.entries({ 'drop-zone': dropZone, redline, glacier, voltage, skyway, summit, inkstorm, marigold, 'night-market': nightMarket, sortie, 'final-call': finalCall, 'late-edition': lateEdition, 'coin-op': coinOp, downpour, slipstream, strike })) {
+for (const [name, draw] of Object.entries({ 'drop-zone': dropZone, redline, glacier, voltage, skyway, summit, inkstorm, marigold, 'night-market': nightMarket, sortie, 'final-call': finalCall, 'late-edition': lateEdition, 'coin-op': coinOp, downpour, slipstream, strike, maidan, dangal, 'first-show': firstShow, instant, 'last-stop': lastStop, 'chai-bill': chaiBill })) {
+  if (!wanted(name)) continue;
   for (const [format, W, H] of [['story', 1080, 1920], ['portrait', 1080, 1350], ['square', 1080, 1080]]) {
     const img = Buffer.from(draw(W, H));
     jobs.push(sharp(img).webp({ quality: 88 }).toFile(`public/art/${name}-${format}.webp`));
     if (name === 'redline') jobs.push(sharp(img).png({ compressionLevel: 9 }).toFile(`samples/practice-${{ story: 'story-1080x1920', portrait: 'post-1080x1350', square: 'post-1080x1080' }[format]}.png`));
   }
 }
-jobs.push(sharp(Buffer.from(rowBlade)).png().toFile('samples/practice-row-bar.png'), sharp(Buffer.from(rowBlade)).png().toFile('public/art/row-blade.png'));
-jobs.push(sharp(Buffer.from(pilot)).webp({ quality: 90 }).toFile('public/art/pilot.webp'), sharp(Buffer.from(pilot)).png({ compressionLevel: 9 }).toFile('samples/practice-picture.png'));
+if (wanted('champion')) jobs.push(sharp(Buffer.from(champion)).webp({ quality: 90 }).toFile('public/art/champion.webp'));
+if (wanted('row-blade')) jobs.push(sharp(Buffer.from(rowBlade)).png().toFile('samples/practice-row-bar.png'), sharp(Buffer.from(rowBlade)).png().toFile('public/art/row-blade.png'));
+if (wanted('pilot')) jobs.push(sharp(Buffer.from(pilot)).webp({ quality: 90 }).toFile('public/art/pilot.webp'), sharp(Buffer.from(pilot)).png({ compressionLevel: 9 }).toFile('samples/practice-picture.png'));
 await Promise.all(jobs);
 console.log(`Wrote ${jobs.length} images`);

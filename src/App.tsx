@@ -3,7 +3,7 @@ import { useStore } from './lib/store';
 import { Designs } from './pages/Designs';
 import { Market } from './pages/Market';
 import { Review } from './pages/Review';
-import { Choice, ec } from './pages/ui';
+import { ec } from './pages/ui';
 
 const ROLES = { designer: 'Designer', reviewer: 'Reviewer', organizer: 'Organizer' };
 type Role = keyof typeof ROLES;
@@ -15,13 +15,19 @@ export function App() {
   return (
     <>
       <header className="topbar">
-        <img src="/espotz-logo.svg" alt="Espotz" />
-        <Choice label="View as" value={role} options={ROLES} onChange={go} />
-        <span className="spacer" />
-        {role === 'organizer' && <span className="balance">{ec(state.organizerEc)}</span>}
-        <span className="proto">Prototype with play EC. Work is saved only in this browser. <button type="button" onClick={() => { if (window.confirm('Reset the prototype? Your designs and purchases here will be deleted.')) reset(); }}>Reset</button></span>
+        <div className="bar">
+          <img src="/espotz-logo.svg" alt="Espotz" />
+          <nav aria-label="View as">
+            {(Object.keys(ROLES) as Role[]).map(r => <button key={r} type="button" aria-current={r === role ? 'page' : undefined} onClick={() => go(r)}>{ROLES[r]}</button>)}
+          </nav>
+          <p className={role === 'organizer' ? 'bar-end' : 'bar-end note'}>{role === 'organizer' ? <>Balance <strong className="balance">{ec(state.organizerEc)}</strong></> : 'Saved only in this browser'}</p>
+        </div>
       </header>
       {role === 'designer' ? <Designs /> : role === 'reviewer' ? <Review /> : <Market />}
+      <footer className="site-foot">
+        <p>This is a prototype. The EC is play money, the teams are invented, and your work is saved only in this browser.</p>
+        <button type="button" className="ghost flush" onClick={() => { if (window.confirm('Reset the prototype? Every design, picture and purchase you made here will be deleted for good.')) reset(); }}>Reset prototype</button>
+      </footer>
     </>
   );
 }

@@ -1,24 +1,24 @@
 import { Copy, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { RULES, canEdit, moveTo, owns } from '../lib/market';
-import { newTemplate, standingsFor } from '../lib/samples';
+import { asAuto } from '../lib/autosize';
+import { standingsFor } from '../lib/samples';
 import { useStore } from '../lib/store';
 import { type Template } from '../lib/template';
 import { ScaledPoster } from '../poster/Poster';
 import { Editor } from './Editor';
-import { LayoutPicker } from './LayoutPicker';
+import { StartDialog } from './StartDialog';
 import { StatusTag, ec } from './ui';
 
 export const ME = 'You';
 /** The size shown in lists. */
 export const cover = (t: Template) => (t.formats.includes('portrait') ? 'portrait' : t.formats[0] ?? 'story');
-const blank = newTemplate('blank', ME);
 
 /** Designer: my designs, the editor, and earnings. */
 export function Designs() {
   const { state, setState, toast } = useStore();
   const [open, setOpen] = useState<string | null>(null);
-  const [picking, setPicking] = useState(false);
+  const [starting, setStarting] = useState(false);
   if (open && state.templates.some(t => t.id === open)) return <Editor key={open} id={open} back={() => setOpen(null)} />;
 
   const mine = state.templates.filter(t => t.designer === ME);
@@ -27,14 +27,14 @@ export function Designs() {
   const earned = sales.reduce((n, p) => n + p.designerEc, 0);
 
   const add = (t: Template) => { setState(s => ({ ...s, templates: [...s.templates, t] })); setOpen(t.id); };
-  const copy = (t: Template) => add({ ...structuredClone(t), id: crypto.randomUUID(), designer: ME, name: `${t.name || 'Untitled'} copy`, status: 'draft', reviewNote: '', rightsConfirmed: false });
+  const copy = (t: Template) => add({ ...structuredClone(t), auto: structuredClone(asAuto(t)), id: crypto.randomUUID(), designer: ME, name: `${t.name || 'Untitled'} copy`, status: 'draft', reviewNote: '', rightsConfirmed: false });
   const withdraw = (t: Template) => { const r = moveTo(state, t.id, 'draft'); if (r.ok) setState(r.state); else toast(r.error, true); };
 
   return (
     <main className="page">
       <div className="page-head">
-        <div><h1>My designs</h1><p>Pick a layout or build your own, add artwork, and sell it to tournament organizers.</p></div>
-        <button type="button" className="primary" onClick={() => setPicking(true)}><Plus size={18} aria-hidden /> New design</button>
+        <div><h1>My designs</h1><p>Upload one picture, pick a layout, and sell your design to tournament organizers.</p></div>
+        <button type="button" className="primary" onClick={() => setStarting(true)}><Plus size={18} aria-hidden /> New design</button>
       </div>
 
       <section className="earnings" aria-label="Earnings">
@@ -63,7 +63,7 @@ export function Designs() {
       <div className="wall small">
         {starters.map(t => <article key={t.id}><ScaledPoster template={t} format={cover(t)} standings={standingsFor(t)} /><h2>{t.name}</h2><div className="actions"><button type="button" className="secondary" onClick={() => copy(t)}><Copy size={15} aria-hidden /> Copy and edit</button></div></article>)}
       </div>
-      {picking && <LayoutPicker template={blank} format="portrait" title="Choose a starting layout" onClose={() => setPicking(false)} onPick={id => { setPicking(false); add(newTemplate(crypto.randomUUID(), ME, id)); }} />}
+      {starting && <StartDialog onClose={() => setStarting(false)} onDone={t => { setStarting(false); add(t); }} />}
     </main>
   );
 }

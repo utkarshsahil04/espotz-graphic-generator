@@ -1,4 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { moveTogether, together } from '../lib/editorLists';
 import { CANVAS, TABLE, layerBounds, layerBox, layerName, moveDivider, placeLayer, rowShift, shownColumns, stackOf, type ColumnKey, type Format, type Layout, type Template } from '../lib/template';
 
 interface Props {
@@ -13,7 +14,7 @@ type Mode = 'move' | 'size' | ColumnKey;
 
 export function SlotOverlay({ template, format, scale, selected, onSelect, onChange, onEdit }: Props) {
   const layout = template.layouts[format];
-  const drag = useRef<{ mode: Mode; id: string; px: number; py: number; from: Layout; moved: boolean } | null>(null);
+  const drag = useRef<{ mode: Mode; id: string; group: ReturnType<typeof together>; px: number; py: number; from: Layout; moved: boolean } | null>(null);
   const [guides, setGuides] = useState<{ x?: number; y?: number }>({});
   const canvas = CANVAS[format];
 
@@ -27,13 +28,13 @@ export function SlotOverlay({ template, format, scale, selected, onSelect, onCha
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
     onSelect(id);
-    drag.current = { mode, id, px: e.clientX, py: e.clientY, from: layout, moved: false };
+    drag.current = { mode, id, group: together(template, format, id), px: e.clientX, py: e.clientY, from: layout, moved: false };
   };
 
   /** Pulls edges and centres onto the poster's centre and onto other layers' edges. */
-  const snap = (start: number, length: number, axis: 'x' | 'y', id: string) => {
+  const snap = (start: number, length: number, axis: 'x' | 'y', moving: string[]) => {
     const size = axis === 'x' ? 'w' : 'h';
-    const targets = [canvas[size] / 2, ...ids.filter(i => i !== id).flatMap(i => { const b = layerBounds(layout, i); return [b[axis], b[axis] + b[size], b[axis] + b[size] / 2]; })];
+    const targets = [canvas[size] / 2, ...ids.filter(i => !moving.includes(i)).flatMap(i => { const b = layerBounds(layout, i); return [b[axis], b[axis] + b[size], b[axis] + b[size] / 2]; })];
     let best: { at: number; line: number } | null = null, near = 7;
     for (const line of targets) for (const part of [length / 2, 0, length]) {
       const d = Math.abs(start + part - line);
@@ -57,11 +58,12 @@ export function SlotOverlay({ template, format, scale, selected, onSelect, onCha
       const cos = Math.cos(angle), sin = Math.sin(angle), w = Math.max(24, b.w + dx * cos + dy * sin), h = Math.max(6, b.h - dx * sin + dy * cos), gw = w - b.w, gh = h - b.h;
       return onChange(placeLayer(d.from, d.id, { ...b, w, h, x: b.x + (gw * cos - gh * sin - gw) / 2, y: b.y + (gw * sin + gh * cos - gh) / 2 }, format), start);
     }
-    const seen = layerBounds(d.from, d.id);
-    // Hold Alt to place freely.
-    const sx = e.altKey ? null : snap(seen.x + dx, seen.w, 'x', d.id), sy = e.altKey ? null : snap(seen.y + dy, seen.h, 'y', d.id);
+    // Hold Alt to move one layer on its own and to place it freely.
+    const group = e.altKey ? { lead: d.id, riders: [] } : d.group, moving = [group.lead, ...group.riders];
+    const lead = layerBox(d.from, group.lead), seen = layerBounds(d.from, group.lead);
+    const sx = e.altKey ? null : snap(seen.x + dx, seen.w, 'x', moving), sy = e.altKey ? null : snap(seen.y + dy, seen.h, 'y', moving);
     setGuides({ x: sx?.line, y: sy?.line });
-    onChange(placeLayer(d.from, d.id, { ...b, x: sx ? b.x + sx.at - seen.x : b.x + dx, y: sy ? b.y + sy.at - seen.y : b.y + dy }, format), start);
+    onChange(moveTogether(d.from, group, { ...lead, x: sx ? lead.x + sx.at - seen.x : lead.x + dx, y: sy ? lead.y + sy.at - seen.y : lead.y + dy }, format), start);
   };
   const up = () => { drag.current = null; setGuides({}); };
 
@@ -71,8 +73,8 @@ export function SlotOverlay({ template, format, scale, selected, onSelect, onCha
     if (e.key === 'Escape') onSelect(null);
     if (!by) return;
     e.preventDefault();
-    const b = layerBox(layout, id);
-    onChange(placeLayer(layout, id, { ...b, x: b.x + by[0], y: b.y + by[1] }, format), true);
+    const group = e.altKey ? { lead: id, riders: [] } : together(template, format, id), b = layerBox(layout, group.lead);
+    onChange(moveTogether(layout, group, { ...b, x: b.x + by[0], y: b.y + by[1] }, format), true);
   };
 
   return (

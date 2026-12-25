@@ -1,6 +1,7 @@
+import { asAuto } from './autosize';
 import { overlap } from './checks';
 import { LAYOUTS, columns } from './layouts';
-import type { State } from './market';
+import { canEdit, type State } from './market';
 import { seedTemplates } from './samples';
 import { CREDIT, FORMATS, TABLE, flowColumns, layerAreas, layerKind, logoSlot, stackOf, textSlot, type Align, type ColourKey, type ColumnKey, type FontName, type Format, type Layout, type RowStyle, type Status, type Template } from './template';
 
@@ -72,7 +73,9 @@ export function upgradeState(saved: Saved): State {
     const before = old.get(t.id);
     return before?.version === 2 ? { ...t, status: before.status, reviewNote: before.reviewNote } : t;
   });
-  const kept = saved.templates.filter(t => bought.has(t.id) || !t.id.startsWith('sample-')).map(t => (t.version === 2 ? t : upgradeTemplate(t))).map(t => (saved.credited || bought.has(t.id) ? t : addCredit(t)));
+  const kept = saved.templates.filter(t => bought.has(t.id) || !t.id.startsWith('sample-')).map(t => (t.version === 2 ? t : upgradeTemplate(t))).map(t => (saved.credited || bought.has(t.id) ? t : addCredit(t)))
+    // Drafts from before one picture made every size: from now on their other sizes repeat edits too.
+    .map(t => (t.auto || bought.has(t.id) || !canEdit(t) ? t : { ...t, auto: asAuto(t) }));
   return { ...saved, credited: true, templates: [...samples, ...kept] };
 }
 

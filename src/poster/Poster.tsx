@@ -3,10 +3,11 @@ import { Fragment, forwardRef, useEffect, useMemo, useRef, useState, type CSSPro
 import { contrast } from '../lib/checks';
 import { fitText, type Measure } from '../lib/fitText';
 import { sampleLogo } from '../lib/samples';
+import { DIM, inkOn, shadeOf } from '../lib/styles';
 import { useStore } from '../lib/store';
-import { CANVAS, EMPTY_CUSTOM, TABLE, blockPitch, blockWidth, effectOf, perBlock, rankText, resolveColours, resultText, rowShift, shownColumns, stackOf, tableHeight, teamAt, teamTags, type Align, type ColourKey, type ColumnKey, type Customisation, type FontName, type Format, type LogoDef, type RowStyle, type ShapeStyle, type Standing, type Template, type TextEffect, type TextSlot, type Tile } from '../lib/template';
+import { CANVAS, EMPTY_CUSTOM, TABLE, blockPitch, blockWidth, effectOf, perBlock, rankText, resolveColours, resultText, rowShift, shownColumns, stackOf, tableHeight, teamAt, teamTags, type Align, type Backdrop, type ColourKey, type ColumnKey, type Customisation, type FontName, type Format, type LogoDef, type RowStyle, type ShapeStyle, type Standing, type Template, type TextEffect, type TextSlot, type Tile } from '../lib/template';
 
-const WEIGHT: Record<FontName, number> = { 'Abril Fatface': 400, Bungee: 400, 'Press Start 2P': 400, Anton: 400, 'Archivo Black': 400, 'Bebas Neue': 400, 'Black Ops One': 400, 'Krona One': 400, 'Permanent Marker': 400, Poppins: 700, Rajdhani: 700, 'Roboto Condensed': 700, 'Russo One': 400, 'Saira Condensed': 700, Teko: 600 };
+const WEIGHT: Record<FontName, number> = { 'Abril Fatface': 400, Bungee: 400, 'Press Start 2P': 400, Anton: 400, 'Archivo Black': 400, 'Bebas Neue': 400, 'Black Ops One': 400, 'Krona One': 400, 'Permanent Marker': 400, Poppins: 700, Rajdhani: 700, 'Roboto Condensed': 700, 'Russo One': 400, 'Saira Condensed': 700, Teko: 600, 'Alfa Slab One': 400, Audiowide: 400, 'Barlow Condensed': 700, 'Bowlby One': 400, 'Chakra Petch': 700, Monoton: 400, Orbitron: 700, Oswald: 600, 'Playfair Display': 800, 'Racing Sans One': 400, Righteous: 400, Staatliches: 400 };
 const JUSTIFY: Record<Align, string> = { left: 'flex-start', center: 'center', right: 'flex-end' };
 
 let ctx: CanvasRenderingContext2D | null = null;
@@ -49,9 +50,26 @@ function FitText({ text, font, size, width, height, align, colour, spacing = 0, 
 }
 
 /** One shape language for rows, headers, panels, decoration and boxes behind text. */
-function barShape(style: RowStyle | ShapeStyle, colour: string, height: number): CSSProperties {
+export function barShape(style: RowStyle | ShapeStyle, colour: string, height: number): CSSProperties {
   const cut = Math.round(Math.min(height * 0.42, 40));
+  // Fine lines drawn on a bar are light on dark colours and dark on light ones.
+  const ink = /^#[0-9a-f]{6}$/i.test(colour) ? inkOn(colour) : '#ffffff';
+  const edge = Math.round(Math.min(height * 0.28, 18));
   switch (style) {
+    case 'notch': return { background: colour, clipPath: `polygon(${edge}px 0, calc(100% - ${edge}px) 0, 100% ${edge}px, 100% calc(100% - ${edge}px), calc(100% - ${edge}px) 100%, ${edge}px 100%, 0 calc(100% - ${edge}px), 0 ${edge}px)` };
+    case 'ribbon': return { background: colour, clipPath: `polygon(0 0, 100% 0, calc(100% - ${edge}px) 50%, 100% 100%, 0 100%, ${edge}px 50%)` };
+    case 'bevel': return { background: `linear-gradient(rgba(255,255,255,.34), rgba(255,255,255,0) 45%, rgba(0,0,0,.26)), ${colour}`, borderRadius: 6, boxShadow: 'inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.35)' };
+    case 'glass': return { background: `${colour}c2`, borderRadius: Math.min(16, height * 0.24), boxShadow: 'inset 0 0 0 2px rgba(255,255,255,.28), inset 0 2px 0 2px rgba(255,255,255,.14)' };
+    case 'wash': return { background: `linear-gradient(90deg, ${colour} 55%, ${colour}8c)` };
+    case 'double': { const [a, b] = height < 60 ? [2, 4] : [4, 8]; return { background: colour, boxShadow: `inset 0 0 0 ${a}px ${colour}, inset 0 0 0 ${b}px ${ink}8c` }; }
+    case 'zigzag': {
+      const d = Math.max(4, Math.round(Math.min(height * 0.14, 14)));
+      const teeth = Array.from({ length: 41 }, (_, i) => `${i * 2.5}% ${i % 2 ? '100%' : `calc(100% - ${d}px)`}`).reverse();
+      return { background: colour, clipPath: `polygon(0 0, 100% 0, ${teeth.join(', ')})` };
+    }
+    case 'stitched': return { background: colour, borderRadius: 8, outline: `2px dashed ${ink}a6`, outlineOffset: -6 };
+    case 'block': return { background: colour, boxShadow: `5px 5px 0 ${ink === '#ffffff' ? '#000000b3' : '#111111e6'}` };
+    case 'stripe': return { background: `linear-gradient(90deg, ${ink}b3 ${Math.round(Math.min(12, height * 0.2))}px, ${ink}00 0), ${colour}` };
     case 'none': return { display: 'none' };
     case 'line': return { top: 'auto', height: 2, background: colour };
     case 'round': return { background: colour, borderRadius: Math.min(26, height * 0.24) };
@@ -85,7 +103,7 @@ const tileStyle = (tile: Tile, w: number, h: number): CSSProperties =>
   tile === 'none' ? {} : { background: '#fff', borderRadius: tile === 'circle' ? '50%' : Math.min(w, h) * 0.12, padding: Math.min(w, h) * (tile === 'circle' ? 0.14 : 0.06) };
 
 function TextBox({ slot, text, colour, boxColour }: { slot: TextSlot; text: string | null; colour: string; boxColour: string }) {
-  const pad = slot.box === 'none' ? 0 : Math.round(slot.h * (['arrow', 'slant', 'tag', 'hexagon', 'ticket'].includes(slot.box) ? 0.5 : 0.22));
+  const pad = slot.box === 'none' ? 0 : Math.round(slot.h * (['arrow', 'slant', 'tag', 'hexagon', 'ticket', 'ribbon'].includes(slot.box) ? 0.5 : 0.22));
   const turn = [slot.rotate && `rotate(${slot.rotate}deg)`, slot.lean && `skewX(${slot.lean}deg)`].filter(Boolean).join(' ');
   return (
     <div style={{ position: 'absolute', left: slot.x, top: slot.y, width: slot.w, height: slot.h, opacity: slot.opacity, transform: turn || undefined }}>
@@ -139,6 +157,35 @@ const BLANK = { dark: '#10121d', light: '#e6e9f3' };
 
 interface PosterProps { template: Template; format: Format; standings: Standing[]; custom?: Customisation }
 
+/** A repeating picture drawn as SVG, so grain and rain come out the same on screen and in the PNG. */
+const tile = (size: number, body: string) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">${body}</svg>`)}")`;
+const scatter = (i: number, k: number) => Math.abs(Math.sin(i * k) * 9973) % 1;
+const GRAIN = tile(240, Array.from({ length: 1400 }, (_, i) => `<rect x="${Math.floor(scatter(i + 1, 12.9898) * 240)}" y="${Math.floor(scatter(i + 1, 78.233) * 240)}" width="2" height="2" fill="${i % 2 ? '#fff' : '#000'}" opacity=".75"/>`).join(''));
+const RAIN = tile(360, Array.from({ length: 46 }, (_, i) => { const x = Math.floor(scatter(i + 1, 39.425) * 330) + 30, y = Math.floor(scatter(i + 1, 11.135) * 290), len = 24 + Math.floor(scatter(i + 1, 93.71) * 46); return `<path d="M${x} ${y}l${-Math.round(len * 0.32)} ${len}" stroke="#dff4ff" stroke-width="2" stroke-linecap="round" opacity=".8"/>`; }).join(''));
+
+/** The background treatment: what happens to the picture itself, and what is laid over it. */
+function treatment(b: Backdrop | undefined, colour: Record<ColourKey, string>): { filter?: string; grow?: boolean; over?: CSSProperties } {
+  if (!b || b.kind === 'none') return {};
+  const s = b.strength, alpha = (hex: string, a: number) => hex + Math.round(Math.min(1, Math.max(0, a)) * 255).toString(16).padStart(2, '0');
+  const shade = shadeOf(colour);
+  switch (b.kind) {
+    case 'darken': return { over: { background: alpha('#000000', s * DIM) } };
+    case 'lighten': return { over: { background: alpha('#ffffff', s * DIM) } };
+    case 'bottom': return { over: { background: `linear-gradient(${alpha(shade, 0)} 30%, ${alpha(shade, s)} 85%)` } };
+    case 'both': return { over: { background: `linear-gradient(${alpha(shade, s)}, ${alpha(shade, 0)} 40%, ${alpha(shade, 0)} 55%, ${alpha(shade, s)} 95%)` } };
+    case 'vignette': return { over: { background: `radial-gradient(ellipse farthest-corner at 50% 50%, ${alpha('#000000', 0)} 35%, ${alpha('#000000', s * DIM)} 100%)` } };
+    case 'tint': return { filter: `grayscale(${s})`, over: { background: alpha(colour.headerBar, s * 0.7) } };
+    case 'mono': return { filter: `grayscale(${s})` };
+    case 'blur': return { filter: `blur(${Math.round(s * 24)}px)`, grow: true };
+    case 'dots': return { over: { opacity: s, backgroundImage: 'radial-gradient(circle, rgba(0,0,0,.85) 5px, rgba(0,0,0,0) 6px)', backgroundSize: '18px 18px' } };
+    case 'grain': return { over: { opacity: s * 0.55, backgroundImage: GRAIN } };
+    case 'lines': return { over: { opacity: s, backgroundImage: 'linear-gradient(rgba(0,0,0,.75) 50%, rgba(0,0,0,0) 50%)', backgroundSize: '100% 8px' } };
+    case 'grid': return { over: { opacity: s * 0.4, backgroundImage: 'linear-gradient(#ffffff 2px, rgba(255,255,255,0) 2px), linear-gradient(90deg, #ffffff 2px, rgba(255,255,255,0) 2px)', backgroundSize: '54px 54px' } };
+    case 'rain': return { over: { opacity: s, backgroundImage: RAIN } };
+    default: return {};
+  }
+}
+
 /** Draws the design with live data at real pixel size. Preview and export both use this. */
 export const Poster = forwardRef<HTMLDivElement, PosterProps>(({ template, format, standings, custom = EMPTY_CUSTOM }, ref) => {
   const { asset } = useStore();
@@ -147,6 +194,7 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(({ template, forma
   const colour = resolveColours(template, custom);
   const background = asset(template.art[format]);
   const rowArt = asset(template.rowArt);
+  const treated = treatment(template.backdrop, colour);
   const tags = useMemo(() => teamTags(standings), [standings]);
   const shown = shownColumns(table);
   const blockW = blockWidth(table), n = perBlock(table);
@@ -231,7 +279,8 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(({ template, forma
 
   return (
     <div ref={ref} style={{ position: 'relative', width: w, height: h, overflow: 'hidden', background: background || contrast(colour.title, BLANK.dark) >= 3 ? BLANK.dark : BLANK.light }}>
-      {background && <img src={background} alt="" style={{ position: 'absolute', inset: 0, width: w, height: h }} />}
+      {background && <img src={background} alt="" style={{ position: 'absolute', inset: 0, width: w, height: h, filter: treated.filter, transform: treated.grow ? 'scale(1.08)' : undefined }} />}
+      {treated.over && <div style={{ position: 'absolute', inset: 0, ...treated.over }} />}
       {stackOf(template).map(id => (id === TABLE ? drawTable() : <LayerView key={id} {...{ template, format, id, standings, colour, custom }} />))}
     </div>
   );

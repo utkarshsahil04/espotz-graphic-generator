@@ -40,7 +40,7 @@ export const PIECES: Piece[] = [
     result('Winner points', 'total', { ...box(160, 114, 280, 36), size: 32, align: 'left', font: 'Saira Condensed' }, 1, 'rank', '{value} points')] },
   { id: 'finishes', name: 'Most finishes', group: 'results', layers: topCard('Most finishes', 'finish', 'finish', '{value} finish points') },
   { id: 'wins', name: 'Most wins', group: 'results', layers: topCard('Most wins', 'wins', 'wins', '{value} wins') },
-  { id: 'name', name: 'Team name', group: 'results', layers: [result('Team name', 'team', { ...box(0, 0, 480, 72), size: 66 })] },
+  { id: 'name', name: 'Winner’s name', group: 'results', layers: [result('Winner’s name', 'team', { ...box(0, 0, 480, 72), size: 66 })] },
   { id: 'points', name: 'Points', group: 'results', layers: [result('Points', 'total', { ...box(0, 0, 300, 64), size: 54 }, 1, 'rank', '{value} points')] },
   { id: 'teamlogo', name: 'Team logo', group: 'results', layers: [team('Team logo', box(0, 0, 170, 170))] },
 
@@ -54,6 +54,9 @@ export const PIECES: Piece[] = [
 ];
 /** Added by uploading a file, so it is not in the list above. */
 export const PICTURE_PIECE: Piece = { id: 'picture', name: 'Picture', group: 'pictures', layers: [{ logo: { name: 'Picture', picture: '' }, slot: { ...box(0, 0, 460, 460), bleed: true } }] };
+
+/** Shown first when adding, because most posters need nothing else. */
+export const FIRST_PIECES = ['heading', 'line', 'logo', 'name', PICTURE_PIECE.id, 'shape-solid'];
 
 const SCALE: Record<Format, number> = { story: 1.2, portrait: 1, square: 0.8 };
 const grow = <T extends Box>(b: T, k: number): T => {

@@ -11,36 +11,69 @@ importers:
       '@fontsource/abril-fatface':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/alfa-slab-one':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/anton':
         specifier: ^5.0.0
         version: 5.3.1
       '@fontsource/archivo-black':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/audiowide':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/barlow-condensed':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/bebas-neue':
         specifier: ^5.0.0
         version: 5.3.1
       '@fontsource/black-ops-one':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/bowlby-one':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/bungee':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/chakra-petch':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/krona-one':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/monoton':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/orbitron':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/oswald':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/permanent-marker':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/playfair-display':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/poppins':
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/press-start-2p':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/racing-sans-one':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/rajdhani':
         specifier: ^5.0.0
         version: 5.3.1
+      '@fontsource/righteous':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/roboto-condensed':
         specifier: ^5.0.0
         version: 5.3.1
@@ -50,6 +83,9 @@ importers:
       '@fontsource/saira-condensed':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/staatliches':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/teko':
         specifier: ^5.0.0
         version: 5.3.1
@@ -335,11 +371,20 @@ packages:
   '@fontsource/abril-fatface@5.3.1':
     resolution: {integrity: sha512-YpdrHgEDl2vhUW5hfylpkHvqzAAchMdVEIp8vUm4OGMsSW+CoIM8Mkv9W09O2WkSTPleJ8VxDYlCnjyC6V3Faw==}
 
+  '@fontsource/alfa-slab-one@6.0.0':
+    resolution: {integrity: sha512-hnZ75hvtQDfxoog+kIUwdPJvtq0LH5+DtRpuG+ejvQnT8lOCjBnIfbYgl6J7WuZoZloS4zdikBR+SPECFpujIA==}
+
   '@fontsource/anton@5.3.1':
     resolution: {integrity: sha512-pwBxmiujC534yqy9tn2AXtBTavn9tXFADurVOSJmcu6W3QFTNr4A9r+u/BP50dJBDljkByH+neXr7ISteKt0Fg==}
 
   '@fontsource/archivo-black@5.3.1':
     resolution: {integrity: sha512-SdfQ0o8JjtIANNWe9IO360wqAGlCBvNuEiQaUhL+N/34YqmEeh1jOdCkdS/Q5JGOVo7uyeRzj2Qc3j2jh6X5aA==}
+
+  '@fontsource/audiowide@6.0.0':
+    resolution: {integrity: sha512-7VpFxOKI0XHAodLV/rUQO50W8/dG5RB3D6r1zdX/dGDo8IOByMyjWOy2JV/Th9I9FJ/n120Ir0I6sxoCQUB56Q==}
+
+  '@fontsource/barlow-condensed@6.0.0':
+    resolution: {integrity: sha512-NucIFqcGv/PlTiar2nwvhGGPMdoNPsucsU51uOLLDkGQlDgm1phvKq7x0HXb36MOOIxbSL6mh1HVppSk4vCvaA==}
 
   '@fontsource/bebas-neue@5.3.1':
     resolution: {integrity: sha512-HGNIidfZwrosUnhuajVMR76AsXsvCXqIAs4/dHcNri/kWXmKBKu08304SgqAIx3FVhLAimwpioSsBgNQGEFC8w==}
@@ -347,14 +392,32 @@ packages:
   '@fontsource/black-ops-one@5.3.1':
     resolution: {integrity: sha512-Rv7jvI5B30Op4aTKPEaLrsWky0QbC04RCfK5d1wgsZ4/L0uEBL+Rclx147yGa23HGMHFJwlR97Yr+HQZupLylQ==}
 
+  '@fontsource/bowlby-one@6.0.0':
+    resolution: {integrity: sha512-b2YradOi35PuU6VoJPz9/eIT8M58xsAdjL5fAC3+ZCT6Tio87gTF8OXjyJiRwN+jx6zFAIgGOReM/bM/HEEKxA==}
+
   '@fontsource/bungee@5.3.1':
     resolution: {integrity: sha512-F7CyyMN6ubuoWDWUMfwJlVYU1fDuCBzXGXAJ9f5G0mwNZX/J/sIbgKkQOvTIGoOIg7urE5mr2QUyu9gvVhXTvQ==}
+
+  '@fontsource/chakra-petch@6.0.0':
+    resolution: {integrity: sha512-1zLNaIMhtwiz8JxMb1x7aZrkSA2YceouI+Yx59DB6aeP8cP7z6BEbMcyr0SpocVlNzSV51VPjdsYWhrRsP6jTw==}
 
   '@fontsource/krona-one@5.3.1':
     resolution: {integrity: sha512-naRZLv8kZ0e7kEKG9puFkUIv0wg6XvYapL6XpAUP8RdgXLG2EmFmqF99zgWnn70lENeJ/LduuQxfK7ewPg9tFA==}
 
+  '@fontsource/monoton@6.0.0':
+    resolution: {integrity: sha512-J0tHDAjvh0C3V1MbS8OfWh722sh+0HwZiGusbryljaA8jSG+0OpvFaXVCc1MwZQEoD/MCWknb/FyswjeWH4+GA==}
+
+  '@fontsource/orbitron@6.0.0':
+    resolution: {integrity: sha512-qoNugjQwOriIAuvUVwBblw3xaxKCUHbLDGVVubLgc284pJxye74LJDR8dZ6tnIV2jSMDtTUhFT4zDlU37GHizg==}
+
+  '@fontsource/oswald@6.0.0':
+    resolution: {integrity: sha512-6w0ek6OfOhBBmxTz03jsQ7nj1+H9rcIoU2bla+wTOIxW8c5IZka5tLzMHqqkO0hDpcxtIyK9OhDMECfZ3OmbYQ==}
+
   '@fontsource/permanent-marker@5.3.1':
     resolution: {integrity: sha512-SFmKIu0K0K5kV1nXKgkQy/xvWv9bxaTu4+Dtylo9tbE0PQZYgyR2L1Q5au0jX8oou+YK81hpwILA9z7/fgSy5w==}
+
+  '@fontsource/playfair-display@6.0.0':
+    resolution: {integrity: sha512-2bn/RUl+AumclZLBf3w1CVtU866YfQ3u/xX9PYVU72Dm9fhrhVmOXZwOQJIjxDRM1rFqark4lSnqSmK8L/YKzw==}
 
   '@fontsource/poppins@5.3.1':
     resolution: {integrity: sha512-sH7ktN6Hs8VatX6SgvQCVDXk3HonZZNMPhjJT3PaY/4qhzDWKDcqydQG/550sqbjiSLrEqHTsr0EnAT+zcgq/A==}
@@ -362,8 +425,14 @@ packages:
   '@fontsource/press-start-2p@5.3.1':
     resolution: {integrity: sha512-dyMnUtvCuQsIDrPk77UkTeqzw2YO+7wsmOJcxaGlf3s1WQ6WDXqVO3SBpkBfZZLvUtegLAKkbRoMyUZK7g+OSA==}
 
+  '@fontsource/racing-sans-one@6.0.0':
+    resolution: {integrity: sha512-N+K19Y5qkn8fM7gF2YZQ6wnpDGwlC2AUDab0zgdN30fKd7T8tcrbzhiJKM7ryTuOb9QB3ZPwKDOSEPtZDNDCbw==}
+
   '@fontsource/rajdhani@5.3.1':
     resolution: {integrity: sha512-2rE8x/2ITnmSPlzmSC050mY7E3D/JYxKtNwKHj1BsMemLa7XpNnJEZz0Bf/KxYIIU2NOfuimKArutW3NePeHyw==}
+
+  '@fontsource/righteous@6.0.0':
+    resolution: {integrity: sha512-Ey4eCfrrbp73WPi7z24u469fDLuSALFS9PqoFZNgT5NQW/MNG/CSx6EnCgXrdZfJmppvHOI1ze61RlGUKQubGQ==}
 
   '@fontsource/roboto-condensed@5.3.1':
     resolution: {integrity: sha512-uWz54LSphXgRPyJ4o/bDA7QVnBdj3YH9K9urRfq8FZBVFncwjQ2FZPJINlRp9BQyjsWv+PGvasxR2a8gKjcrOA==}
@@ -373,6 +442,9 @@ packages:
 
   '@fontsource/saira-condensed@5.3.1':
     resolution: {integrity: sha512-wLoIr2uA0RN34A68F3iMm2eH+ut5KmrgI289wHuljowuCCztBa67Vceg91AiyLucbO4ya6+3ih1IAhxUKOJ2eQ==}
+
+  '@fontsource/staatliches@6.0.0':
+    resolution: {integrity: sha512-HbDlUX8NNDJ6nctIDrLw1kojxbNJlH1SJZklIKWVujeDMBWwniaZKtbBWUO/uRVmAc7cCXXORXGfBEOVpFguGw==}
 
   '@fontsource/teko@5.3.1':
     resolution: {integrity: sha512-H0jKc2C1+CqexNjFtA20oKu/5Oqm3i7SvGYYqOWEFTA4KOfHkPdfn3VAU3u6XQaMGI11W1jP2gVTJebGnBvu1Q==}
@@ -1251,31 +1323,55 @@ snapshots:
 
   '@fontsource/abril-fatface@5.3.1': {}
 
+  '@fontsource/alfa-slab-one@6.0.0': {}
+
   '@fontsource/anton@5.3.1': {}
 
   '@fontsource/archivo-black@5.3.1': {}
+
+  '@fontsource/audiowide@6.0.0': {}
+
+  '@fontsource/barlow-condensed@6.0.0': {}
 
   '@fontsource/bebas-neue@5.3.1': {}
 
   '@fontsource/black-ops-one@5.3.1': {}
 
+  '@fontsource/bowlby-one@6.0.0': {}
+
   '@fontsource/bungee@5.3.1': {}
+
+  '@fontsource/chakra-petch@6.0.0': {}
 
   '@fontsource/krona-one@5.3.1': {}
 
+  '@fontsource/monoton@6.0.0': {}
+
+  '@fontsource/orbitron@6.0.0': {}
+
+  '@fontsource/oswald@6.0.0': {}
+
   '@fontsource/permanent-marker@5.3.1': {}
+
+  '@fontsource/playfair-display@6.0.0': {}
 
   '@fontsource/poppins@5.3.1': {}
 
   '@fontsource/press-start-2p@5.3.1': {}
 
+  '@fontsource/racing-sans-one@6.0.0': {}
+
   '@fontsource/rajdhani@5.3.1': {}
+
+  '@fontsource/righteous@6.0.0': {}
 
   '@fontsource/roboto-condensed@5.3.1': {}
 
   '@fontsource/russo-one@5.3.1': {}
 
   '@fontsource/saira-condensed@5.3.1': {}
+
+  '@fontsource/staatliches@6.0.0': {}
 
   '@fontsource/teko@5.3.1': {}
 

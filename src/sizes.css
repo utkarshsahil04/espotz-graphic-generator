@@ -1,0 +1,47 @@
+/* One upload, every size: the start dialog, the artwork step and the list of sizes. */
+.size-rail { display: grid; gap: 14px; align-content: start; }
+.rail-size { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1px 6px; min-width: 0; font-size: 13px; }
+.rail-pick { display: grid; gap: 4px; grid-column: 1 / -1; padding: 0; border: 0; background: none; text-align: left; }
+.rail-poster { display: block; min-width: 0; pointer-events: none; }
+.rail-poster .scaled > div { margin: 0 !important; }
+.rail-pick:hover .scaled-clip { box-shadow: 0 0 0 2px var(--line); }
+.rail-size.on .scaled-clip { box-shadow: 0 0 0 3px var(--brand-hi); }
+.rail-size small { color: var(--soft); font-size: 12px; line-height: 1.35; }
+.rail-size.on small { color: var(--text); }
+.rail-size .check { margin: 0; gap: 5px; font-size: 12px; } .rail-size .check input { width: 14px; height: 14px; }
+.rail-follow { grid-column: 1 / -1; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--raise); font-size: 12px; font-weight: 600; }
+.rail-follow:hover:enabled { border-color: var(--brand); }
+
+.start .drop-big { display: grid; justify-items: center; gap: 12px; padding: 56px 20px; border: 2px dashed var(--line); border-radius: 14px; text-align: center; cursor: pointer; }
+.drop-big b { font-size: 22px; } .drop-big small { max-width: 46ch; color: var(--soft); font-size: 13px; } .drop-big svg { color: var(--soft); }
+.drop-big:hover, .drop-big.over, .drop-big:focus-within { border-color: var(--brand-hi); background: var(--raise); }
+.drop-big input, .art-main input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.start-blank { display: flex; margin: 10px auto 0; }
+.start-state, .art-state { display: flex; align-items: center; gap: 8px; }
+.start-state:not(:empty) { margin-bottom: 14px; font-weight: 600; }
+.start-problem { margin-bottom: 14px; padding: 10px 14px; border-radius: 10px; background: #ffe1e4; color: #5c0a14; font-weight: 600; }
+.spin { width: 14px; height: 14px; flex: none; border: 2px solid var(--line); border-top-color: var(--brand-hi); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+.start-made { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-bottom: 20px; }
+.start-made figure { margin: 0; text-align: center; font-size: 12px; color: var(--soft); }
+.start-made img { display: block; height: 132px; margin-bottom: 4px; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
+.start-made > div { flex: 1 1 220px; display: grid; justify-items: start; gap: 8px; align-self: center; font-size: 14px; }
+.layout-preview { width: 100%; border-radius: 4px; background: var(--raise); }
+
+.art-main { display: grid; justify-items: center; gap: 10px; margin-top: 10px; padding: 12px; border: 1px dashed var(--line); border-radius: 12px; cursor: pointer; }
+.art-main img { display: block; max-width: 100%; max-height: 170px; border-radius: 6px; }
+.art-main:hover, .art-main.over, .art-main:focus-within { border-color: var(--brand); }
+.art-main.disabled { opacity: .5; cursor: not-allowed; }
+.art-panel .hint { margin-top: 8px; } .art-state:empty { display: none; }
+.art-own { margin-top: 14px; font-size: 14px; }
+.art-fit h3 { margin-bottom: 8px; }
+.art-modes { margin-bottom: 10px; }
+.placer { position: relative; margin: 0 auto; overflow: hidden; border-radius: 6px; background: var(--bg); box-shadow: 0 0 0 1px var(--line); touch-action: none; user-select: none; }
+.placer > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.placer-box { position: absolute; padding: 0; border: 2px solid #fff; border-radius: 3px; background: none; cursor: move; overflow: hidden; }
+.placer-box:disabled { cursor: not-allowed; }
+.placer-box:focus-visible { outline: 3px solid var(--brand-hi); outline-offset: -5px; }
+.placer.crop .placer-box { box-shadow: 0 0 0 999px rgba(6, 7, 12, .66); }
+.placer-box img { display: block; width: 100%; height: 100%; }
+
+@media (max-width: 560px) { .start-made img { height: 92px; } .start .drop-big { padding-block: 36px; } }

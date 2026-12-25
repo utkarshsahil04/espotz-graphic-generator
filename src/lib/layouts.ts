@@ -379,6 +379,140 @@ const centre = () => arrange(b => {
   b.logo('sponsor', 'Sponsor logo', b.box([824, 1800, 200, 64], [876, 1278, 160, 48], [900, 1024, 140, 36]));
 });
 
+/** A cricket ground scoreboard: the figures come first, on number plates, and the heading is on the board underneath. */
+const scoreboard = () => arrange(b => {
+  const logo = b.pick(100, 80, 60), top = b.pick(50, 32, 20);
+  b.logo('org', 'Organizer logo', { x: 50, y: top, w: logo, h: logo });
+  b.logo('game', 'Game logo', { x: 1030 - logo, y: top, w: logo, h: logo });
+  b.shape('head', 'Name board', { ...b.box([170, 46, 740, 112], [150, 26, 780, 90], [120, 14, 840, 72]), box: 'round' });
+  b.text('tournament', 'Tournament name', CUP, { ...b.box([180, 56, 720, 52], [160, 34, 760, 42], [130, 20, 820, 34]), size: b.pick(44, 36, 30), font: 'Oswald' });
+  b.text('stage', 'Stage', STAGE, { ...b.box([180, 114, 720, 36], [160, 80, 760, 30], [130, 56, 820, 24]), size: b.pick(30, 24, 20), font: 'Oswald', colour: 'subtitle' });
+  b.table = makeTable({ x: 60, w: 960, y: b.pick(196, 142, 100), end: b.pick(1316, 926, 774), headerH: b.pick(52, 40, 32), gap: b.pick(8, 5, 4), panel: 'solid', panelPad: b.pick(16, 12, 10), font: 'Oswald', namesUpper: true, textScale: 0.52 },
+    [{ key: 'rank', w: 84, tint: true }, { key: 'logo', w: 80 }, { key: 'team' }, { key: 'wins', w: 90, tint: true }, { key: 'finish', w: 100, tint: true }, { key: 'position', w: 100, tint: true }, { key: 'total', w: 130, tint: true }]);
+  const y = b.pick(1360, 954, 798), h = b.pick(410, 302, 208);
+  b.shape('board', 'Heading board', { x: 44, y, w: 992, h });
+  b.text('title', 'Title', TITLE, { x: 74, y: y + b.pick(24, 14, 8), w: 932, h: b.pick(180, 128, 82), size: b.pick(120, 98, 68), font: 'Alfa Slab One' });
+  b.shape('rule', 'Line on the board', { x: 74, y: y + b.pick(218, 150, 94), w: 932, h: b.pick(6, 5, 4), boxColour: 'accent' });
+  const ly = y + b.pick(250, 170, 106), ls = b.pick(130, 108, 88);
+  b.logo('winnerLogo', 'Winner logo', { x: 74, y: ly, w: ls, h: ls }, 1);
+  const tx = 74 + ls + 26;
+  b.text('winnerTag', 'Winner label', 'Leading the table', { x: tx, y: ly + b.pick(6, 4, 2), w: 500, h: b.pick(40, 32, 26), size: b.pick(30, 25, 21), align: 'left', font: 'Oswald', colour: 'subtitle' });
+  b.result('winnerName', 'Winner name', 1, 'team', { x: tx, y: ly + b.pick(52, 42, 32), w: 740 - tx, h: b.pick(72, 60, 52), size: b.pick(60, 50, 42), align: 'left', font: 'Oswald' });
+  b.result('winnerPoints', 'Winner points', 1, 'total', { x: 766, y: ly + b.pick(4, 2, 0), w: 240, h: b.pick(122, 104, 86), size: b.pick(100, 84, 68), font: 'Alfa Slab One', box: 'solid', colour: 'accentText' });
+  b.credit(50, { size: b.pick(30, 24, 20), font: 'Oswald' });
+  b.logo('sponsor', 'Sponsor logo', b.box([840, 1826, 190, 60], [870, 1286, 160, 46], [900, 1028, 140, 38]));
+});
+
+/** A wrestling fight bill: the top two face each other, and everyone else is listed below. */
+const faceOff = () => arrange(b => {
+  const logo = b.pick(100, 80, 64), top = b.pick(60, 34, 24);
+  b.logo('org', 'Organizer logo', { x: 50, y: top, w: logo, h: logo });
+  b.logo('sponsor', 'Sponsor logo', { ...b.box([0, 80, 160, 60], [0, 48, 140, 52], [0, 36, 124, 42]), x: 1030 - b.pick(160, 140, 124) });
+  b.shape('head', 'Heading plate', { ...b.box([200, 48, 680, 220], [190, 20, 700, 164], [180, 12, 710, 134]), box: 'round' });
+  b.text('title', 'Title', TITLE, { ...b.box([220, 58, 640, 104], [200, 28, 680, 78], [190, 18, 690, 64]), size: b.pick(72, 58, 46), font: 'Bowlby One' });
+  b.text('tournament', 'Tournament name', CUP, { ...b.box([190, 172, 700, 46], [190, 110, 700, 34], [190, 86, 700, 28]), size: b.pick(40, 30, 25), font: 'Barlow Condensed', colour: 'subtitle' });
+  b.text('stage', 'Stage', STAGE, { ...b.box([290, 224, 500, 34], [290, 148, 500, 28], [290, 116, 500, 24]), size: b.pick(30, 25, 21), font: 'Barlow Condensed', colour: 'subtitle' });
+  const y = b.pick(288, 190, 150), h = b.pick(712, 508, 412), ls = b.pick(340, 270, 212);
+  for (const [rank, x, box, ink, words] of [[1, 36, 'accent', 'accentText', 'Champions'], [2, 550, 'headerBar', 'headerText', 'Runners up']] as const) {
+    b.shape(`side${rank}`, `Side, rank ${rank}`, { x, y, w: 494, h, boxColour: box });
+    b.text(`tag${rank}`, `Label, rank ${rank}`, words, { x: x + 20, y: y + b.pick(24, 16, 10), w: 454, h: b.pick(48, 36, 30), size: b.pick(40, 30, 25), font: 'Barlow Condensed', colour: ink });
+    b.logo(`logo${rank}`, `Team logo, rank ${rank}`, { x: x + (494 - ls) / 2, y: y + b.pick(100, 64, 46), w: ls, h: ls }, rank);
+    b.result(`name${rank}`, `Team name, rank ${rank}`, rank, 'team', { x: x + 20, y: y + b.pick(466, 346, 266), w: 454, h: b.pick(92, 62, 52), size: b.pick(66, 50, 42), font: 'Barlow Condensed', colour: ink });
+    b.result(`points${rank}`, `Points, rank ${rank}`, rank, 'total', { x: x + 20, y: y + b.pick(570, 414, 322), w: 454, h: b.pick(116, 78, 72), size: b.pick(110, 76, 68), font: 'Bowlby One', colour: ink });
+  }
+  const d = b.pick(128, 104, 88), dy = y + b.pick(100, 64, 46) + ls / 2 - d / 2;
+  b.shape('disc', 'Circle behind vs', { x: 540 - d / 2, y: dy, w: d, h: d, box: 'circle', boxColour: 'panel' });
+  b.text('versus', 'Versus', 'vs', { x: 540 - d / 2 + 14, y: dy + 14, w: d - 28, h: d - 28, size: b.pick(62, 50, 42), font: 'Bowlby One' });
+  b.table = makeTable({ x: 36, w: 1008, y: b.pick(1032, 726, 586), end: b.pick(1766, 1258, 1006), startRank: 3, rows: 14, split: 2, splitGap: 20, headerH: b.pick(46, 36, 30), gap: b.pick(9, 6, 4), highlight: 0, font: 'Barlow Condensed', namesUpper: true, textScale: b.pick(0.42, 0.48, 0.56) },
+    [{ key: 'rank', w: 56 }, { key: 'logo', w: 66 }, { key: 'team' }, { key: 'finish', w: 58, label: 'FP' }, { key: 'total', w: 84, label: 'Pts' }]);
+  b.credit(36, { size: b.pick(32, 25, 21), font: 'Barlow Condensed' });
+});
+
+/** A painted cinema hoarding: a huge cut-out fills the top, the title crosses it and the winner gets the star billing. */
+// The picture is at the very back, so the floor and title band cover its feet whatever its shape.
+const hoarding = (): Arrangement => ({ ...hoardingLayers(), order: ['hero', 'floor', 'band', TABLE] });
+const hoardingLayers = () => arrange(b => {
+  const band = b.pick([990, 196], [600, 142], [430, 112]);
+  b.picture('hero', 'Star picture', b.box([40, 140, 1000, 980], [140, 100, 800, 640], [220, 78, 640, 454]));
+  b.logo('org', 'Organizer logo', b.box([44, 44, 120, 120], [40, 34, 96, 96], [40, 24, 76, 76]));
+  b.logo('sponsor', 'Sponsor logo', b.box([866, 72, 170, 64], [880, 54, 160, 56], [894, 38, 146, 48]));
+  b.shape('floor', 'Results backdrop', { x: 0, y: band[0] + band[1] - 20, w: 1080, h: b.pick(1920, 1350, 1080) - band[0] - band[1] + 20 });
+  b.shape('band', 'Title band', { x: 22, y: band[0], w: 1036, h: band[1], boxColour: 'accent', rotate: -3 });
+  b.text('title', 'Title', TITLE, { x: 50, y: band[0] + b.pick(20, 14, 10), w: 980, h: band[1] - b.pick(40, 28, 20), size: b.pick(150, 116, 92), font: 'Staatliches', colour: 'accentText', rotate: -3 });
+  b.text('tournament', 'Tournament name', CUP, { ...b.box([200, 76, 640, 56], [180, 58, 660, 46], [150, 42, 720, 40]), size: b.pick(34, 28, 24), font: 'Righteous', box: 'pill', colour: 'rowText', boxColour: 'panel' });
+  const y = b.pick(1220, 770, 564), h = b.pick(76, 56, 44);
+  b.text('winnerTag', 'Star label', 'Starring', { x: 44, y: y + b.pick(14, 10, 7), w: 190, h: h - b.pick(28, 20, 14), size: b.pick(36, 28, 23), align: 'left', font: 'Righteous', colour: 'points' });
+  b.result('winnerName', 'Winner name', 1, 'team', { x: 250, y, w: 560, h, size: b.pick(66, 50, 40), align: 'left', font: 'Staatliches', colour: 'rowText' });
+  b.result('winnerPoints', 'Winner points', 1, 'total', { x: 826, y: y + b.pick(8, 6, 4), w: 210, h: h - b.pick(16, 12, 8), size: b.pick(48, 36, 30), align: 'right', font: 'Staatliches', colour: 'points' }, '{value} pts');
+  b.table = makeTable({ x: 44, w: 992, y: b.pick(1322, 846, 618), end: b.pick(1766, 1256, 1008), headerH: b.pick(40, 32, 28), gap: b.pick(6, 5, 4), split: 2, splitGap: 24, rowStyle: 'line', headerStyle: 'line', highlight: 1, font: 'Barlow Condensed', namesUpper: true, textScale: b.pick(0.6, 0.62, 0.64) },
+    [{ key: 'rank', w: 54 }, { key: 'logo', w: 62 }, { key: 'team' }, { key: 'finish', w: 56, label: 'FP' }, { key: 'total', w: 76, label: 'Pts' }]);
+  b.credit(44, { size: b.pick(30, 24, 20), font: 'Barlow Condensed', colour: 'rowText' });
+});
+
+/** An instant photo print: the picture stays clear, and everything is written on one plain card below it. */
+const snapshot = () => arrange(b => {
+  const y = b.pick(640, 330, 148), m = b.pick(76, 68, 60), w = 1080 - m * 2;
+  b.shape('card', 'Results card', { x: m - 40, y, w: w + 80, h: b.pick(1920, 1350, 1080) - y, box: 'round' });
+  const logo = b.pick(110, 76, 66);
+  b.logo('org', 'Organizer logo', { x: 1080 - m - logo, y: y + b.pick(44, 24, 14), w: logo, h: logo });
+  b.text('title', 'Title', TITLE, { x: m, y: y + b.pick(44, 22, 12), w: w - logo - 24, h: b.pick(112, 80, 62), size: b.pick(88, 66, 50), align: 'left', font: 'Playfair Display', colour: 'rowText', upper: false });
+  b.text('tournament', 'Tournament name', CUP, { x: m, y: y + b.pick(170, 108, 78), w: b.pick(560, 540, 560), h: b.pick(44, 32, 28), size: b.pick(34, 27, 23), align: 'left', font: 'Barlow Condensed', colour: 'points', upper: false });
+  b.text('stage', 'Stage', STAGE, { x: 1080 - m - 340, y: y + b.pick(170, 108, 78), w: 340, h: b.pick(44, 32, 28), size: b.pick(34, 27, 23), align: 'right', font: 'Barlow Condensed', colour: 'rowText', upper: false });
+  b.table = makeTable({ x: m, w, y: y + b.pick(240, 152, 114), end: b.pick(1768, 1256, 1008), headerH: b.pick(42, 34, 28), gap: 0, rowStyle: 'line', headerStyle: 'line', highlight: 1, font: 'Barlow Condensed', textScale: 0.6 },
+    [{ key: 'rank', w: 70 }, { key: 'logo', w: 76 }, { key: 'team' }, { key: 'wins', w: 96 }, { key: 'finish', w: 100, label: 'Finishes' }, { key: 'position', w: 100, label: 'Place' }, { key: 'total', w: 110 }]);
+  b.credit(m, { size: b.pick(30, 24, 20), font: 'Barlow Condensed', colour: 'rowText', upper: false });
+  b.logo('sponsor', 'Sponsor logo', { ...b.box([0, 1816, 190, 62], [0, 1284, 160, 46], [0, 1028, 140, 36]), x: 1080 - m - b.pick(190, 160, 140) });
+});
+
+/** A metro route map: each list is a line, the places are its stops, and there is room for 24 teams. */
+const routeMap = () => arrange(b => {
+  const sign = b.pick([56, 320], [32, 208], [20, 158]);
+  b.shape('sign', 'Station sign', { x: 44, y: sign[0], w: 992, h: sign[1], box: 'round', boxColour: 'headerBar' });
+  b.text('title', 'Title', TITLE, { ...b.box([80, 90, 920, 146], [80, 46, 920, 100], [80, 26, 920, 80]), size: b.pick(122, 92, 72), font: 'Oswald', colour: 'headerText' });
+  b.text('tournament', 'Tournament name', CUP, { ...b.box([80, 244, 920, 52], [80, 150, 920, 40], [80, 110, 920, 32]), size: b.pick(44, 34, 28), font: 'Barlow Condensed', colour: 'headerText' });
+  b.text('stage', 'Stage', STAGE, { ...b.box([290, 308, 500, 40], [290, 194, 500, 30], [290, 144, 500, 24]), size: b.pick(32, 25, 20), font: 'Barlow Condensed', colour: 'headerText' });
+  const y = b.pick(400, 256, 190), h = b.pick(164, 112, 86), ls = h - b.pick(36, 24, 16);
+  b.shape('plate', 'Winner plate', { x: 44, y, w: 992, h, box: 'pill' });
+  b.logo('winnerLogo', 'Winner logo', { x: 100, y: y + (h - ls) / 2, w: ls, h: ls }, 1);
+  b.text('winnerTag', 'Winner label', 'Last stop: champions', { x: 120 + ls, y: y + b.pick(22, 12, 8), w: 620 - ls, h: b.pick(40, 30, 24), size: b.pick(32, 25, 21), align: 'left', font: 'Barlow Condensed', colour: 'points' });
+  b.result('winnerName', 'Winner name', 1, 'team', { x: 120 + ls, y: y + b.pick(68, 46, 34), w: 620 - ls, h: b.pick(76, 54, 44), size: b.pick(64, 50, 40), align: 'left', font: 'Oswald', colour: 'rowText' });
+  b.result('winnerPoints', 'Winner points', 1, 'total', { x: 750, y: y + b.pick(36, 20, 14), w: 236, h: h - b.pick(72, 40, 28), size: b.pick(84, 64, 50), align: 'right', font: 'Oswald', colour: 'points' });
+  const ty = b.pick(650, 426, 330), rank = 56, gap = 40, pitch = (992 - gap) / 2 + gap, dot = b.pick(64, 46, 40);
+  b.table = makeTable({ x: 44, w: 992, y: ty, end: b.pick(1764, 1256, 1006), rows: 24, split: 2, splitGap: gap, emptyRows: true, headerH: 0, gap: 0, rowStyle: 'line', panel: 'solid', panelPad: b.pick(6, 4, 3), highlight: 1, font: 'Barlow Condensed', namesUpper: true, textScale: b.pick(0.46, 0.54, 0.6) },
+    [{ key: 'rank', w: rank, tint: true }, { key: 'logo', w: 66 }, { key: 'team' }, { key: 'total', w: 86 }]);
+  // A ring on top of each line marks where it starts.
+  for (const [i, name] of [[0, 'Left line start'], [1, 'Right line start']] as const) b.shape(`stop${i + 1}`, name, { x: 44 + i * pitch + (rank - dot) / 2, y: ty - dot - b.pick(6, 4, 3), w: dot, h: dot, box: 'circle', boxColour: 'accent' });
+  b.credit(44, { size: b.pick(30, 24, 20), font: 'Barlow Condensed' });
+  b.logo('org', 'Organizer logo', b.box([784, 1808, 90, 90], [820, 1276, 62, 62], [860, 1020, 52, 52]));
+  b.logo('sponsor', 'Sponsor logo', b.box([886, 1820, 150, 64], [894, 1280, 142, 52], [924, 1026, 116, 40]));
+});
+
+/** A shop bill lying on the picture: a narrow paper list that ends in the champion's total. */
+const bill = () => arrange(b => {
+  const x = 36, w = b.pick(766, 786, 802), inner = w - 68, height = b.pick(1920, 1350, 1080);
+  const y = b.pick(44, 24, 16);
+  b.shape('paper', 'Bill paper', { x, y, w, h: height - y });
+  const at = (top: number, h: number) => ({ x: x + 34, y: top, w: inner, h });
+  b.text('title', 'Title', TITLE, { ...at(b.pick(86, 44, 28), b.pick(120, 86, 66)), size: b.pick(84, 66, 52), font: 'Chakra Petch', colour: 'rowText' });
+  b.text('tournament', 'Tournament name', CUP, { ...at(b.pick(214, 134, 96), b.pick(46, 36, 30)), size: b.pick(38, 30, 25), font: 'Barlow Condensed', colour: 'rowText' });
+  b.text('stage', 'Stage', STAGE, { ...at(b.pick(264, 172, 126), b.pick(38, 30, 24)), size: b.pick(32, 26, 21), font: 'Barlow Condensed', colour: 'points' });
+  b.shape('tear1', 'Dashed line, top', { ...at(b.pick(318, 208, 154), 22), box: 'dots', boxColour: 'rowText', opacity: 0.35 });
+  b.table = makeTable({ x: x + 24, w: w - 48, y: b.pick(354, 236, 180), end: b.pick(1556, 1128, 900), headerH: b.pick(44, 34, 28), gap: b.pick(4, 3, 2), rowStyle: 'none', headerStyle: 'line', highlight: 1, rankStyle: 'zero', font: 'Chakra Petch', namesUpper: true, textScale: b.pick(0.42, 0.48, 0.54) },
+    [{ key: 'rank', w: 68 }, { key: 'logo', w: 70 }, { key: 'team' }, { key: 'wins', w: 66, label: 'W' }, { key: 'finish', w: 72, label: 'FP' }, { key: 'total', w: 100, label: 'Pts' }]);
+  const foot = b.pick(1576, 1142, 910);
+  b.shape('tear2', 'Dashed line, bottom', { ...at(foot, 22), box: 'dots', boxColour: 'rowText', opacity: 0.35 });
+  b.text('winnerTag', 'Total label', 'Champions', { x: x + 34, y: foot + b.pick(46, 32, 24), w: 420, h: b.pick(40, 30, 24), size: b.pick(34, 27, 22), align: 'left', font: 'Barlow Condensed', colour: 'points' });
+  b.result('winnerName', 'Winner name', 1, 'team', { x: x + 34, y: foot + b.pick(94, 66, 50), w: inner - 270, h: b.pick(86, 60, 48), size: b.pick(54, 46, 40), align: 'left', font: 'Chakra Petch', colour: 'rowText' });
+  b.result('winnerPoints', 'Winner points', 1, 'total', { x: x + w - 34 - 250, y: foot + b.pick(40, 28, 22), w: 250, h: b.pick(140, 100, 80), size: b.pick(124, 92, 74), align: 'right', font: 'Chakra Petch', colour: 'rowText' });
+  b.credit(x + 34, { size: b.pick(30, 24, 20), font: 'Barlow Condensed', colour: 'rowText' });
+  const cx = (x + w + 1080) / 2, d = b.pick(230, 210, 196), sy = b.pick(360, 236, 180), ls = Math.round(d * 0.64);
+  b.shape('stamp', 'Winner stamp', { x: cx - d / 2, y: sy, w: d, h: d, box: 'circle', boxColour: 'accent' });
+  b.logo('winnerLogo', 'Winner logo', { x: cx - ls / 2, y: sy + (d - ls) / 2, w: ls, h: ls }, 1);
+  const os = b.pick(140, 120, 100);
+  b.logo('org', 'Organizer logo', { x: cx - os / 2, y: b.pick(90, 54, 36), w: os, h: os });
+  b.logo('sponsor', 'Sponsor logo', { x: cx - b.pick(100, 90, 85), y: b.pick(1810, 1264, 1014), w: b.pick(200, 180, 170), h: b.pick(70, 56, 46) });
+});
+
 export const LAYOUTS = {
   classic: { name: 'Classic', about: 'Centred heading, one list', make: classic },
   framed: { name: 'Framed', about: 'Stacked headings, table in a frame', make: framed },
@@ -397,6 +531,12 @@ export const LAYOUTS = {
   race: { name: 'Points race', about: 'Bars show how far apart the teams are', make: race },
   stairs: { name: 'Diagonal', about: 'Rows step sideways into one long slope', make: stairs },
   tilt: { name: 'Tilted', about: 'Slanted heading plate, light table', make: tilt },
+  scoreboard: { name: 'Scoreboard', about: 'Table on top, heading on a board below', make: scoreboard },
+  faceOff: { name: 'Face off', about: 'Top two face to face, the rest below', make: faceOff },
+  hoarding: { name: 'Film poster', about: 'Very big picture, winner gets star billing', make: hoarding },
+  snapshot: { name: 'Photo card', about: 'One plain card, your picture stays clear', make: snapshot },
+  routeMap: { name: 'Route map', about: 'Two metro lines with room for 24', make: routeMap },
+  bill: { name: 'Shop bill', about: "Narrow paper list ending in the winner's total", make: bill },
 } satisfies Record<string, { name: string; about: string; make: () => Arrangement }>;
 export type LayoutId = keyof typeof LAYOUTS;
 export const LAYOUT_IDS = Object.keys(LAYOUTS) as LayoutId[];

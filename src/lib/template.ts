@@ -19,7 +19,7 @@ export const FORMATS: Format[] = ['story', 'portrait', 'square'];
 export const TEAMS_PER_POSTER = 16;
 export const MAX_ROWS = 24;
 
-export const FONTS = ['Abril Fatface', 'Anton', 'Archivo Black', 'Bebas Neue', 'Black Ops One', 'Bungee', 'Krona One', 'Permanent Marker', 'Poppins', 'Press Start 2P', 'Rajdhani', 'Roboto Condensed', 'Russo One', 'Saira Condensed', 'Teko'] as const;
+export const FONTS = ['Abril Fatface', 'Alfa Slab One', 'Anton', 'Archivo Black', 'Audiowide', 'Barlow Condensed', 'Bebas Neue', 'Black Ops One', 'Bowlby One', 'Bungee', 'Chakra Petch', 'Krona One', 'Monoton', 'Orbitron', 'Oswald', 'Permanent Marker', 'Playfair Display', 'Poppins', 'Press Start 2P', 'Racing Sans One', 'Rajdhani', 'Righteous', 'Roboto Condensed', 'Russo One', 'Saira Condensed', 'Staatliches', 'Teko'] as const;
 export type FontName = (typeof FONTS)[number];
 
 export const COLOUR_LABELS = {
@@ -47,7 +47,7 @@ export const COLOUR_KEYS = Object.keys(COLOUR_LABELS) as ColourKey[];
 export interface Box { x: number; y: number; w: number; h: number }
 export type Align = 'left' | 'center' | 'right';
 
-export const BAR_STYLES = { none: 'None', solid: 'Square', round: 'Rounded', pill: 'Pill', slant: 'Slanted', arrow: 'Arrow ends', tag: 'Flag end', outline: 'Outline' } as const;
+export const BAR_STYLES = { none: 'None', solid: 'Square', round: 'Rounded', pill: 'Pill', slant: 'Slanted', arrow: 'Arrow ends', tag: 'Flag end', outline: 'Outline', notch: 'Cut corners', ribbon: 'Ribbon ends', bevel: 'Raised', glass: 'Frosted glass', wash: 'Colour fade', double: 'Double frame', zigzag: 'Torn edge', stitched: 'Stitched', block: 'Drop block', stripe: 'Side stripe' } as const;
 export type BarStyle = keyof typeof BAR_STYLES;
 /** Everything a box or decoration can look like. */
 export const SHAPES = { ...BAR_STYLES, circle: 'Circle', hexagon: 'Hexagon', ticket: 'Ticket', corner: 'Corner triangle', brackets: 'Corner brackets', stripes: 'Stripes', dots: 'Dots', fade: 'Fade out' } as const;
@@ -159,6 +159,26 @@ export interface Arrangement {
   locked?: string[];
 }
 
+/** How one uploaded picture is placed on a size of another shape. x and y (0 to 1) say which part matters most. */
+export interface ArtFit { mode: 'crop' | 'extend'; x: number; y: number }
+/** Set on designs where the designer makes one size and Espotz makes the others from it. */
+export interface AutoSizes {
+  /** The size the designer works on. */
+  main: Format;
+  /** The uploaded picture, kept large, so every size is cut from the original. */
+  source: string | null;
+  fits: Partial<Record<Format, ArtFit>>;
+  /** Sizes with their own uploaded background. */
+  ownArt: Format[];
+  /** Sizes the designer arranged by hand. They no longer follow the main size. */
+  ownLayout: Format[];
+}
+
+/** A treatment on top of the background picture, so names stay readable on busy art. */
+export const BACKDROPS = { none: 'As uploaded', darken: 'Darken', lighten: 'Lighten', bottom: 'Fade at the bottom', both: 'Fade top and bottom', tint: 'Colour wash', mono: 'Black and white', blur: 'Soft blur', vignette: 'Dark corners', dots: 'Halftone dots', grain: 'Grain', lines: 'Fine lines', grid: 'Graph paper', rain: 'Rain' } as const;
+export type BackdropKind = keyof typeof BACKDROPS;
+export interface Backdrop { kind: BackdropKind; /** 0 to 1. */ strength: number }
+
 export type Status = 'draft' | 'review' | 'changes' | 'live' | 'removed';
 
 export interface Template extends Arrangement {
@@ -177,6 +197,8 @@ export interface Template extends Arrangement {
   /** Colours the organizer may change. Everything else about the look is locked. */
   editableColours: ColourKey[];
   art: Record<Format, string | null>;
+  auto?: AutoSizes;
+  backdrop?: Backdrop;
   rowArt: string | null;
   /** true: row artwork is a shape filled with the row colours. false: shown as uploaded. */
   rowArtTint: boolean;

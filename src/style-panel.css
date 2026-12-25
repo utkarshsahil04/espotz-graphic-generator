@@ -1,0 +1,29 @@
+/* The Style step. */
+.style-top { display: grid; gap: 8px; margin-top: 16px; }
+.style-panel > h2 { margin-top: 28px; }
+.style-panel h3 { color: var(--soft); }
+.style-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.style-filter button, .backdrop { border: 1px solid var(--line); background: var(--raise); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--soft); }
+.style-filter button:hover, .backdrop:hover { color: var(--text); border-color: var(--brand); }
+.style-filter button[aria-pressed=true], .backdrop[aria-pressed=true] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; margin-top: 10px; }
+.swatches.backdrops { gap: 8px; } .backdrop { border-radius: 8px; min-height: 36px; }
+.swatch { display: block; min-width: 0; padding: 0; border: 0; background: none; text-align: left; font-size: 13px; color: var(--soft); } .swatch:hover, .swatch[aria-pressed=true] { color: var(--text); }
+.swatch-name { display: flex; align-items: center; gap: 4px; margin-top: 4px; } .swatch-name svg { flex: none; color: var(--good); }
+.chip, .look-picture { display: block; overflow: hidden; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+.swatch:hover .chip, .swatch:hover .look-picture { box-shadow: 0 0 0 2px var(--brand-hi); }
+.swatch[aria-pressed=true] .chip, .swatch[aria-pressed=true] .look-picture { box-shadow: 0 0 0 2px var(--good); }
+.look-picture { width: 100%; background: var(--raise); pointer-events: none; } .look-picture .scaled-clip { box-shadow: none; }
+.chip { display: flex; flex-direction: column; justify-content: center; gap: 5px; height: 58px; padding: 0 12px; }
+.chip > i { display: block; height: 8px; border-radius: 2px; }
+.chip.type { flex-direction: row; align-items: baseline; justify-content: flex-start; padding-top: 14px; gap: 8px; }
+.type b { font-size: 22px; line-height: 1; white-space: nowrap; } .type em { font-style: normal; font-weight: 700; font-size: 14px; white-space: nowrap; }
+.table-chip { position: relative; height: 82px; padding: 0 10px; gap: 4px; }
+.table-panel { position: absolute; inset: 4px; }
+.table-row { position: relative; display: flex; align-items: center; gap: 6px; height: 16px; flex: none; }
+.table-row.head { height: 9px; }
+.table-row > b, .table-row em, .table-points { position: relative; }
+.table-row b { font: 700 10px/1 "Rajdhani", sans-serif; padding-left: 7px; min-width: 22px; }
+.table-row em { height: 3px; border-radius: 2px; }
+.table-points { margin-left: auto; margin-right: 6px; display: grid; place-items: center; width: 24px; height: 12px; } .table-points b { position: relative; padding: 0; min-width: 0; }
+.show-all { margin-top: 6px; padding: 0; min-height: 32px; font-size: 13px; }

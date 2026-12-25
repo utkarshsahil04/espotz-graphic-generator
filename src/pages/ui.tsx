@@ -1,5 +1,6 @@
-import { useId, useState, type ReactNode } from 'react';
-import { FONTS, type FontName, type Status } from '../lib/template';
+import { useId, useRef, useState, type ReactNode } from 'react';
+import { swatchKeys } from '../lib/editorLists';
+import { COLOUR_LABELS, FONTS, type ColourKey, type FontName, type Status } from '../lib/template';
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: (id: string) => ReactNode }) {
   const id = useId();
@@ -40,3 +41,44 @@ export const FontPicker = ({ value, onChange }: { value: FontName; onChange: (f:
   <Field label="Font">{id => <select id={id} value={value} style={{ fontFamily: `"${value}"` }} onChange={e => onChange(e.target.value as FontName)}>{FONTS.map(f => <option key={f} style={{ fontFamily: `"${f}"` }}>{f}</option>)}</select>}</Field>;
 export const Check = ({ label, checked, disabled, onChange }: { label: string; checked: boolean; disabled?: boolean; onChange: (on: boolean) => void }) =>
   <label className="check"><input type="checkbox" checked={checked} disabled={disabled} onChange={e => onChange(e.target.checked)} /> {label}</label>;
+
+/** A slider for quick changes, with a number box for exact ones. The box may go past the end of the slider. */
+export function Slider({ label, value, min, max, limit = max, onChange }: { label: string; value: number; min: number; max: number; limit?: number; onChange: (n: number) => void }) {
+  return (
+    <div className="slider-row">
+      <label className="field">{label}<input type="range" min={min} max={Math.max(max, Math.round(value))} value={Math.round(value)} onChange={e => onChange(e.target.valueAsNumber)} /></label>
+      <NumberField label={`${label}, exact`} value={value} min={min} max={limit} onChange={onChange} />
+    </div>
+  );
+}
+
+/** The design's own colours as dots to tap. */
+export function ColourDots({ label, colours, value, onChange }: { label: string; colours: Record<ColourKey, string>; value: ColourKey; onChange: (k: ColourKey) => void }) {
+  return (
+    <div className="field" role="group" aria-label={label}>
+      <span className="field-label">{label}: {COLOUR_LABELS[value].toLowerCase()}</span>
+      <div className="dots">
+        {swatchKeys(colours, value).map(k => <button key={k} type="button" aria-pressed={k === value} aria-label={COLOUR_LABELS[k]} title={COLOUR_LABELS[k]} style={{ background: colours[k] }} onClick={() => onChange(k)} />)}
+      </div>
+    </div>
+  );
+}
+
+/** A font list where every name is drawn in its own font. */
+export function FontMenu({ value, onChange }: { value: FontName; onChange: (f: FontName) => void }) {
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const close = () => { setOpen(false); toggle.current?.focus(); };
+  return (
+    <div className="field font-menu" onKeyDown={e => { if (open && e.key === 'Escape') { e.stopPropagation(); close(); } }}>
+      <span className="field-label" id={id}>Font</span>
+      <button ref={toggle} type="button" className="font-current" aria-expanded={open} aria-describedby={id} style={{ fontFamily: `"${value}"` }} onClick={() => setOpen(!open)}>{value}<span aria-hidden="true">{open ? '▴' : '▾'}</span></button>
+      {open && (
+        <div className="font-list" role="group" aria-labelledby={id}>
+          {FONTS.map(f => <button key={f} type="button" aria-pressed={f === value} style={{ fontFamily: `"${f}"` }} onClick={() => { onChange(f); close(); }}>{f}</button>)}
+        </div>
+      )}
+    </div>
+  );
+}

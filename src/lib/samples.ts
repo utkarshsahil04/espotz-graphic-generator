@@ -60,11 +60,11 @@ export function newTemplate(id: string, designer: string, layout: LayoutId = 'cl
   return {
     version: 2, id, name: '', description: '', designer, priceEc: 300, status: 'draft', reviewNote: '', rightsConfirmed: false,
     formats: [...FORMATS], colours: { ...BASE_COLOURS }, editableColours: [...COLOUR_KEYS],
-    art: { story: null, portrait: null, square: null }, rowArt: null, rowArtTint: true, ...LAYOUTS[layout].make(),
+    art: { story: null, portrait: null, square: null }, rowArt: null, rowArtTint: true, auto: { main: 'portrait', source: null, fits: {}, ownArt: [], ownLayout: [] }, ...LAYOUTS[layout].make(),
   };
 }
 
-type Seed = { id: string; name: string; description: string; by: string; price: number; layout: LayoutId; colours: Partial<Record<ColourKey, string>>; tweak?: (l: Layout) => void; extra?: Partial<Template> };
+type Seed = { id: string; name: string; description: string; by: string; price: number; layout: LayoutId; colours: Partial<Record<ColourKey, string>>; tweak?: (l: Layout) => void; extra?: Partial<Template>; picture?: string };
 const SEEDS: Seed[] = [
   { id: 'voltage', name: 'Voltage', by: 'Dev Kapoor', price: 600, layout: 'spotlight', description: 'The winner takes the top half. Everyone else fits in two lists.',
     colours: { title: '#eaff3b', subtitle: '#ffffff', footer: '#ffffff', accent: '#eaff3b', accentText: '#0a0f2e', panel: '#1b3dff', headerText: '#aab6ff', rowBar: '#0a0f2e', rowBarAlt: '#0a0f2e', rowText: '#dfe4ff', points: '#ffffff', topBar: '#eaff3b', topText: '#0a0f2e' },
@@ -99,15 +99,27 @@ const SEEDS: Seed[] = [
     colours: { title: '#ffffff', footer: '#e9f7f2', panel: '#fff6e0', headerBar: '#0f6b74', headerText: '#ffffff', rowBar: '#dccfa9', rowBarAlt: '#dccfa9', rowText: '#0a3140', points: '#b8391a' } },
   { id: 'strike', name: 'Strike', by: 'Dev Kapoor', price: 520, layout: 'centre', description: 'An old matchbox label, with the winner lit up in the middle.',
     colours: { title: '#ffd62e', subtitle: '#fff3d6', footer: '#ffe9c9', accent: '#cf2a1b', accentText: '#fff3d6', panel: '#ffcf2b', headerBar: '#0b3b3a', headerText: '#ffe28a', rowBar: '#fff3d6', rowBarAlt: '#ffe6b0', rowText: '#1c1210', points: '#a81d10', topBar: '#0b3b3a', topText: '#ffe28a' } },
+  { id: 'maidan', name: 'Maidan', by: 'Ravi Menon', price: 400, layout: 'scoreboard', description: 'A ground scoreboard under floodlights, figures first and the heading below.',
+    colours: { title: '#ffe27a', subtitle: '#ffffff', footer: '#ffffff', accent: '#ffd54a', accentText: '#10231a', panel: '#10231a', headerBar: '#ffd54a', headerText: '#10231a', rowBar: '#1d3b2c', rowBarAlt: '#244833', rowText: '#ffffff', cellBar: '#f4ecd2', cellText: '#14251b', points: '#ffd54a' } },
+  { id: 'dangal', name: 'Dangal', by: 'Ravi Menon', price: 550, layout: 'faceOff', description: 'A fight bill that puts the top two teams face to face.',
+    colours: { title: '#ffd23c', subtitle: '#ffe9c4', footer: '#ffe9c4', accent: '#ffd23c', accentText: '#2a0a0a', panel: '#2a0a0a', headerBar: '#0e6b5c', headerText: '#ffffff', rowBar: '#f6e4bd', rowBarAlt: '#eed7a6', rowText: '#2a0a0a', points: '#a3140f' } },
+  { id: 'first-show', name: 'First Show', by: 'Sana Sheikh', price: 600, layout: 'hoarding', picture: '/art/champion.webp', description: 'A painted film hoarding with the champions billed as the stars.',
+    colours: { title: '#fff4d6', subtitle: '#fff4d6', footer: '#fff4d6', accent: '#ffcf33', accentText: '#2a0620', panel: '#2a0620', headerBar: '#8c3a72', headerText: '#ffcf33', rowBar: '#6a2457', rowBarAlt: '#6a2457', rowText: '#fff4d6', points: '#ffcf33', topBar: '#ffcf33', topText: '#2a0620' } },
+  { id: 'instant', name: 'Instant Print', by: 'Sana Sheikh', price: 300, layout: 'snapshot', description: 'A photo of the night with the results written plainly underneath.',
+    colours: { title: '#17161c', subtitle: '#17161c', footer: '#17161c', accent: '#c2361b', accentText: '#ffffff', panel: '#fbfaf6', headerBar: '#17161c', headerText: '#17161c', rowBar: '#d5d0c3', rowBarAlt: '#d5d0c3', rowText: '#17161c', points: '#b02e14', topBar: '#17161c', topText: '#ffffff' } },
+  { id: 'last-stop', name: 'Last Stop', by: 'Ravi Menon', price: 450, layout: 'routeMap', description: 'A metro map where every place is a stop. Holds 24 teams.',
+    colours: { title: '#ffffff', subtitle: '#14171f', footer: '#14171f', accent: '#e5252f', accentText: '#ffffff', panel: '#ffffff', headerBar: '#0b4f9c', headerText: '#ffffff', rowBar: '#c5ccd9', rowBarAlt: '#c5ccd9', rowText: '#14171f', cellBar: '#c81e28', cellText: '#ffffff', points: '#b51a24', topBar: '#ffd400', topText: '#14171f' } },
+  { id: 'chai-bill', name: 'Chai Bill', by: 'Sana Sheikh', price: 350, layout: 'bill', description: 'The bill from the tea stall, totted up to the champions.',
+    colours: { title: '#2b2118', subtitle: '#fdf3de', footer: '#2b2118', accent: '#fbf6e9', accentText: '#2b2118', panel: '#fbf6e9', headerBar: '#2b2118', headerText: '#2b2118', rowBar: '#cdbf9f', rowBarAlt: '#cdbf9f', rowText: '#2b2118', points: '#9d2f12', topBar: '#2b2118', topText: '#fbf6e9' } },
 ];
 
 export function seedTemplates(): Template[] {
   return SEEDS.map(s => {
-    const t: Template = { ...newTemplate(`sample-${s.id}`, s.by, s.layout), name: s.name, description: s.description, priceEc: s.price, status: 'live', rightsConfirmed: true, ...s.extra };
+    const t: Template = { ...newTemplate(`sample-${s.id}`, s.by, s.layout), name: s.name, description: s.description, priceEc: s.price, status: 'live', rightsConfirmed: true, auto: undefined, ...s.extra };
     t.colours = { ...t.colours, ...s.colours };
     for (const f of FORMATS) { t.art[f] = `/art/${s.id}-${f}.webp`; s.tweak?.(t.layouts[f]); }
     // Samples show the finished look, so an empty picture space gets the sample pilot.
-    t.logos = t.logos.map(d => (d.picture === '' ? { ...d, picture: '/art/pilot.webp' } : d));
+    t.logos = t.logos.map(d => (d.picture === '' ? { ...d, picture: s.picture ?? '/art/pilot.webp' } : d));
     return t;
   });
 }

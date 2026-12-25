@@ -69,8 +69,8 @@ export function checkTemplate(t: Template): Check[] {
       if (kind === 'shape' ? slot.opacity < 0.4 || ['none', 'outline', 'brackets'].includes(slot.box) : kind !== 'picture') return;
       const hidden = stack.slice(0, i).find(under => solid.includes(under) && meet(layout, id, under));
       if (!hidden) return;
-      if (kind === 'shape') add(hidden === TABLE ? 'error' : 'warning', `${label}: ${layerName(t, id)} covers ${layerName(t, hidden)}. Move it further back in Layers.`, format, id);
-      else add('warning', `${label}: ${layerName(t, id)} is in front of ${layerName(t, hidden)}. Check that nothing is hidden, or move it back in Layers.`, format, id);
+      if (kind === 'shape') add(hidden === TABLE ? 'error' : 'warning', `${label}: ${layerName(t, id)} covers ${layerName(t, hidden)}. Move it further back.`, format, id);
+      else add('warning', `${label}: ${layerName(t, id)} is in front of ${layerName(t, hidden)}. Check that nothing is hidden, or move it back.`, format, id);
     });
 
     const cols = shownColumns(table);
